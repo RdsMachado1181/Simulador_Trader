@@ -257,22 +257,22 @@ body {
     transition: width 0.1s linear;
 }
 
-/* Workspace: 3 Colunas (Esquerda: Posição+Histórico | Centro: Gráfico | Direita: Boleta+Livro) */
+/* Workspace: 2 Colunas (Esquerda: Boleta+Posição+Histórico | Direita: Gráfico Expandido) */
 .workspace {
     display: grid;
-    grid-template-columns: 310px 1fr 300px;
+    grid-template-columns: 320px 1fr;
     gap: 14px;
     padding: 0 20px 20px 20px;
     align-items: start;
 }
 
-@media (max-width: 1220px) {
+@media (max-width: 1024px) {
     .workspace {
         grid-template-columns: 1fr;
     }
 }
 
-.left-panel, .trading-panel {
+.left-panel {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -328,7 +328,7 @@ body {
     border-radius: 4px;
 }
 
-/* Ferramentas do Gráfico (Suporte, Stop Loss, Ordens Limite, Zoom) */
+/* Ferramentas do Gráfico */
 .chart-tools {
     display: flex;
     align-items: center;
@@ -434,7 +434,7 @@ body {
     background-color: var(--bg-panel);
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    height: 520px;
+    height: 600px;
     overflow: hidden;
 }
 
@@ -472,7 +472,7 @@ canvas.hover-line {
 
 /* Histórico na Coluna Esquerda */
 .table-container {
-    max-height: 310px;
+    max-height: 180px;
     overflow-y: auto;
 }
 
@@ -511,7 +511,7 @@ th {
     padding-bottom: 6px;
 }
 
-/* Livro de Ofertas (Venda em Azul, Compra em Verde) */
+/* Livro de Ofertas */
 .book-row {
     display: flex;
     justify-content: space-between;
@@ -588,7 +588,6 @@ th {
 .btn-buy { background-color: var(--green); }
 .btn-buy:hover { background-color: #00b248; }
 
-/* Botão de Venda em Azul */
 .btn-sell { background-color: var(--accent-blue); }
 .btn-sell:hover { background-color: var(--accent-blue-hover); }
 
