@@ -1371,3 +1371,111 @@ function setupChartInteractions() {
         state.hoveredLineIndex = hitIdx;
         if (!state.drawingMode) {
             canvas.classList.toggle('hover-line', hitIdx
+!== -1);
+}
+drawChart();});
+window.addEventListener('mouseup', function() {
+if (state.draggingLineIndex !== -1) {
+const movedLine = state.horizontalLines[state.draggingLineIndex];
+state.draggingLineIndex = -1;
+if (movedLine) {
+// Impede disparo acidental se arrastar ordem limite para o lado já ultrapassado
+if (movedLine.type === 'buylimit' && movedLine.price >= state.askPrice) {
+movedLine.price = Number(Math.max(0.01, state.askPrice - 0.01).toFixed(2));
+showToast(Compra Limite ajustada para 1 tick abaixo do Ask (${formatMoney(movedLine.price)})., 'error');
+} else if (movedLine.type === 'selllimit' && movedLine.price <= state.bidPrice) {
+movedLine.price = Number((state.bidPrice + 0.01).toFixed(2));
+showToast(Venda Limite ajustada para 1 tick acima do Bid (${formatMoney(movedLine.price)})., 'error');
+} else {
+showToast(${getLineDisplayName(movedLine.type)} ajustada para ${formatMoney(movedLine.price)});
+}
+    if (movedLine.type === 'stoploss') {
+        checkStopLossLines();
+        updateUI();
+    }
+    drawChart();
+}
+}
+if (state.isDraggingChart) {
+state.isDraggingChart = false;
+canvas.style.cursor = state.drawingMode ? 'crosshair' : 'grab';
+}
+});
+canvas.addEventListener('dblclick', function(e) {
+const rect = canvas.getBoundingClientRect();
+const y = e.clientY - rect.top;
+const hitIdx = findHoveredLineIndex(y);
+if (hitIdx !== -1) {
+const removed = state.horizontalLines.splice(hitIdx, 1) [0];
+state.hoveredLineIndex = -1;
+showToast(${getLineDisplayName(removed.type)} removida.);
+drawChart();
+}
+});
+canvas.addEventListener('mouseleave', function() {
+state.mouseX = -1;
+state.mouseY = -1;
+drawChart();
+});}
+// =========================================================================
+// 12. INICIALIZAÇÃO DOS EVENTOS
+// =========================================================================
+function initEvents() {
+document.getElementById('btnPlayPause').addEventListener('click', togglePlayPause);
+document.getElementById('btnStep').addEventListener('click', stepOneSecond);
+document.getElementById('btnNextCandle').addEventListener('click', forceCloseCandle);
+document.getElementById('btnReset').addEventListener('click', () => {
+loadMarketDataset(state.ticker, state.marketLabel, state.baseCandles);
+showToast('Simulador reiniciado para o início do pregão.');
+});
+document.getElementById('btnExportExcel').addEventListener('click', exportReportToExcel);
+document.querySelectorAll('.speed-btn').forEach(btn => {
+btn.addEventListener('click', () => setSpeed(parseInt(btn.dataset.speed, 10)));
+});
+document.querySelectorAll('.tf-btn').forEach(btn => {
+btn.addEventListener('click', () => setTimeframe(parseInt(btn.dataset.tf, 10)));
+});
+document.getElementById('capitalSelect').addEventListener('change', () => {
+loadMarketDataset(state.ticker, state.marketLabel, state.baseCandles);
+showToast(Banca inicial alterada para ${formatMoney(state.initialCapital)}.);
+});
+document.getElementById('presetSelect').addEventListener('change', (e) => {
+const data = generatePresetData(e.target.value);
+loadMarketDataset(data.ticker, data.label, data.candles);
+});
+document.getElementById('fileUpload').addEventListener('change', handleFileUpload);
+document.getElementById('orderQty').addEventListener('input', updateUI);
+document.querySelectorAll('.qty-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+document.getElementById('orderQty').value = btn.dataset.qty;
+updateUI();
+});
+});
+document.getElementById('btnBuy').addEventListener('click', () => executeOrder('BUY'));
+document.getElementById('btnSell').addEventListener('click', () => executeOrder('SELL'));
+document.getElementById('btnClosePos').addEventListener('click', () => closeCurrentPosition('ZERAGEM'));
+document.getElementById('btnAddSupport').addEventListener('click', () => setDrawingMode('support'));
+document.getElementById('btnAddStopLoss').addEventListener('click', () => setDrawingMode('stoploss'));
+document.getElementById('btnAddBuyLimit').addEventListener('click', () => setDrawingMode('buylimit'));
+document.getElementById('btnAddSellLimit').addEventListener('click', () => setDrawingMode('selllimit'));
+document.getElementById('btnClearLines').addEventListener('click', () => {
+state.horizontalLines = [];
+state.drawingMode = null;
+updateDrawingButtonsUI();
+drawChart();
+showToast('Todas as linhas e ordens apregoadas foram removidas.');
+});
+document.getElementById('btnResetZoom').addEventListener('click', () => {
+state.visibleCandles = 55;
+state.viewOffset = 0;
+state.yScale = 1.0;
+state.yPan = 0.0;
+drawChart();
+});
+window.addEventListener('resize', drawChart);}
+window.addEventListener('DOMContentLoaded', () => {
+initEvents();
+setupChartInteractions();
+const initial = generatePresetData('PETR4_2024');
+loadMarketDataset(initial.ticker, initial.label, initial.candles);
+});
