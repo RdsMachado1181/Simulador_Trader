@@ -3,7 +3,7 @@
 // =========================================================================
 
 const REAL_ACCOUNT_RULES = {
-    currencySymbol: 'R\$',
+    currencySymbol: 'R$',
     maxLeverage: 20,             // Alavancagem realista B3 Day Trade (20x)
     maxNotionalExposure: 100000, // Teto máximo de exposição por posição: R\$ 100.000,00
     maxOrderQty: 10000           // Máximo de ações por ordem
@@ -71,7 +71,7 @@ function formatMoney(val) {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     });
-    return (val < -0.0001 ? '-' : '') + 'R\$ ' + formatted;
+    return (val < -0.0001 ? '-' : '') + 'R$ ' + formatted;
 }
 
 function formatNum(val) {
@@ -88,6 +88,7 @@ function formatQty(val) {
 
 function showToast(msg, type = 'info') {
     const container = document.getElementById('toastContainer');
+    if (!container) return;
     const toast = document.createElement('div');
     toast.className = 'toast';
     if (type === 'error') toast.style.borderLeftColor = '#ff3d57';
@@ -194,7 +195,7 @@ function generatePresetData(presetKey) {
 // 4. LEITOR DE ARQUIVOS B3 (COTAHIST) E EXCEL / CSV
 // =========================================================================
 function parseB3Cotahist(textContent, fileName) {
-    const lines = textContent.split(\(/\r\)?\n/);
+    const lines = textContent.split(/\r?\n/);
     const byTicker = {};
 
     for (let line of lines) {
@@ -214,7 +215,7 @@ function parseB3Cotahist(textContent, fileName) {
 
         if (!codneg || isNaN(preult) || preult <= 0) continue;
 
-        const formattedDate = `${dateRaw.slice(6, 8)}/${dateRaw.slice(4, 6)}/${dateRaw.slice(0, 4)}`;
+        const formattedDate = dateRaw.slice(6, 8) + '/' + dateRaw.slice(4, 6) + '/' + dateRaw.slice(0, 4);
 
         if (!byTicker[codneg]) byTicker[codneg] = [];
         byTicker[codneg].push({
@@ -241,7 +242,7 @@ function parseB3Cotahist(textContent, fileName) {
 
     return {
         ticker: bestTicker,
-        label: `Histórico B3 (${fileName})`,
+        label: 'Histórico B3 (' + fileName + ')',
         candles: byTicker[bestTicker]
     };
 }
@@ -258,7 +259,7 @@ function handleFileUpload(event) {
             try {
                 const parsed = parseB3Cotahist(e.target.result, fileName);
                 loadMarketDataset(parsed.ticker, parsed.label, parsed.candles);
-                showToast(`Arquivo B3 carregado: ${parsed.ticker} (${parsed.candles.length} pregões)`, 'success');
+                showToast('Arquivo B3 carregado: ' + parsed.ticker + ' (' + parsed.candles.length + ' pregões)', 'success');
             } catch (err) {
                 showToast('Erro ao ler arquivo TXT da B3: ' + err.message, 'error');
             }
@@ -267,6 +268,9 @@ function handleFileUpload(event) {
     } else {
         reader.onload = function(e) {
             try {
+                if (typeof XLSX === 'undefined') {
+                    throw new Error('Biblioteca Excel ainda carregando. Aguarde 2 segundos.');
+                }
                 const data = new Uint8Array(e.target.result);
                 const workbook = XLSX.read(data, { type: 'array' });
                 const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
@@ -296,7 +300,7 @@ function handleFileUpload(event) {
 
                     if (!isNaN(close) && close > 0) {
                         candles.push({
-                            date: rawDate ? String(rawDate) : `Barra ${i + 1}`,
+                            date: rawDate ? String(rawDate) : 'Barra ' + (i + 1),
                             open: !isNaN(open) && open > 0 ? open : close,
                             high: !isNaN(high) && high > 0 ? high : close,
                             low: !isNaN(low) && low > 0 ? low : close,
@@ -310,8 +314,8 @@ function handleFileUpload(event) {
                 }
 
                 const cleanTicker = fileName.split('.')[0].toUpperCase().slice(0, 10);
-                loadMarketDataset(cleanTicker, `Planilha (${fileName})`, candles);
-                showToast(`Planilha carregada: ${cleanTicker} (${candles.length} candles)`, 'success');
+                loadMarketDataset(cleanTicker, 'Planilha (' + fileName + ')', candles);
+                showToast('Planilha carregada: ' + cleanTicker + ' (' + candles.length + ' candles)', 'success');
             } catch (err) {
                 showToast('Falha ao importar planilha: ' + err.message, 'error');
             }
@@ -474,10 +478,10 @@ function updateDrawingButtonsUI() {
     const btnSellLim = document.getElementById('btnAddSellLimit');
     const hint = document.getElementById('uiDrawHint');
 
-    btnSup.classList.toggle('active', state.drawingMode === 'support');
-    btnStop.classList.toggle('active', state.drawingMode === 'stoploss');
-    btnBuyLim.classList.toggle('active', state.drawingMode === 'buylimit');
-    btnSellLim.classList.toggle('active', state.drawingMode === 'selllimit');
+    if (btnSup) btnSup.classList.toggle('active', state.drawingMode === 'support');
+    if (btnStop) btnStop.classList.toggle('active', state.drawingMode === 'stoploss');
+    if (btnBuyLim) btnBuyLim.classList.toggle('active', state.drawingMode === 'buylimit');
+    if (btnSellLim) btnSellLim.classList.toggle('active', state.drawingMode === 'selllimit');
 
     const qty = parseInt(document.getElementById('orderQty').value, 10) || 100;
 
@@ -492,11 +496,11 @@ function updateDrawingButtonsUI() {
     } else if (state.drawingMode === 'buylimit') {
         canvas.classList.add('drawing-mode');
         hint.classList.add('active-mode');
-        hint.textContent = `MODO COMPRA LIMITE (#${state.nextLineNumber} | ${formatQty(qty)} ações): Clique ABAIXO do preço para comprar na baixa.`;
+        hint.textContent = 'MODO COMPRA LIMITE (#' + state.nextLineNumber + ' | ' + formatQty(qty) + ' ações): Clique ABAIXO do preço para comprar na baixa.';
     } else if (state.drawingMode === 'selllimit') {
         canvas.classList.add('drawing-mode');
         hint.classList.add('active-mode');
-        hint.textContent = `MODO VENDA LIMITE (#${state.nextLineNumber} | ${formatQty(qty)} ações): Clique ACIMA do preço para apregoar venda/alvo.`;
+        hint.textContent = 'MODO VENDA LIMITE (#' + state.nextLineNumber + ' | ' + formatQty(qty) + ' ações): Clique ACIMA do preço para apregoar venda/alvo.';
     } else {
         canvas.classList.remove('drawing-mode');
         hint.classList.remove('active-mode');
@@ -570,8 +574,8 @@ function checkStopLossLines() {
         state.horizontalLines.splice(triggeredLineIndex, 1);
         state.hoveredLineIndex = -1;
         state.draggingLineIndex = -1;
-        showToast(`🛑 STOP LOSS #${line.id} ACIONADO em ${formatMoney(line.price)}!`, 'error');
-        closeCurrentPosition(`STOP #${line.id}`);
+        showToast('🛑 STOP LOSS #' + line.id + ' ACIONADO em ' + formatMoney(line.price) + '!', 'error');
+        closeCurrentPosition('STOP #' + line.id);
     }
 }
 
@@ -600,14 +604,14 @@ function checkLimitOrders() {
 
     const isBuy = line.type === 'buylimit';
     const side = isBuy ? 'BUY' : 'SELL';
-    const shortTag = isBuy ? `C.LIM #${line.id}` : `V.LIM #${line.id}`;
+    const shortTag = isBuy ? ('C.LIM #' + line.id) : ('V.LIM #' + line.id);
     const orderQty = line.qty || 100;
 
     const ok = executeOrder(side, orderQty, shortTag, 0, 0);
     if (ok && state.tradeHistory.length > 0) {
         const realExecPrice = state.tradeHistory[0].price;
         showToast(
-            `🎯 ${isBuy ? 'COMPRA' : 'VENDA'} LIMITE #${line.id} (${formatQty(orderQty)} ações) executada a ${formatMoney(realExecPrice)} (Alvo: ${formatMoney(line.price)})!`,
+            '🎯 ' + (isBuy ? 'COMPRA' : 'VENDA') + ' LIMITE #' + line.id + ' (' + formatQty(orderQty) + ' ações) executada a ' + formatMoney(realExecPrice) + ' (Alvo: ' + formatMoney(line.price) + ')!',
             isBuy ? 'success' : 'error'
         );
     }
@@ -660,7 +664,7 @@ function executeOrder(side, customQty = null, customLabel = null, overrideFee = 
     }
 
     if (qty > REAL_ACCOUNT_RULES.maxOrderQty) {
-        showToast(`Limite B3: Máximo de ${formatQty(REAL_ACCOUNT_RULES.maxOrderQty)} ações por ordem.`, 'error');
+        showToast('Limite B3: Máximo de ' + formatQty(REAL_ACCOUNT_RULES.maxOrderQty) + ' ações por ordem.', 'error');
         return false;
     }
 
@@ -680,13 +684,13 @@ function executeOrder(side, customQty = null, customLabel = null, overrideFee = 
     if (!currentPosSide) {
         const notional = execPrice * qty;
         if (notional > REAL_ACCOUNT_RULES.maxNotionalExposure) {
-            showToast(`Exposição máxima permitida é de ${formatMoney(REAL_ACCOUNT_RULES.maxNotionalExposure)}.`, 'error');
+            showToast('Exposição máxima permitida é de ' + formatMoney(REAL_ACCOUNT_RULES.maxNotionalExposure) + '.', 'error');
             return false;
         }
 
         const marginNeeded = notional / REAL_ACCOUNT_RULES.maxLeverage;
         if (marginNeeded + fee > state.balance) {
-            showToast(`Margem insuficiente! Necessário ${formatMoney(marginNeeded + fee)}.`, 'error');
+            showToast('Margem insuficiente! Necessário ' + formatMoney(marginNeeded + fee) + '.', 'error');
             return false;
         }
 
@@ -701,7 +705,7 @@ function executeOrder(side, customQty = null, customLabel = null, overrideFee = 
 
         recordTrade(timestamp, customLabel || (side === 'BUY' ? 'COMPRA' : 'VENDA (Short)'), qty, execPrice, -fee, equityBeforeTrade);
         if (!customLabel) {
-            showToast(`${side === 'BUY' ? 'Compra' : 'Venda'} de ${formatQty(qty)} ${state.ticker} a ${formatMoney(execPrice)}`, side === 'BUY' ? 'success' : 'info');
+            showToast((side === 'BUY' ? 'Compra' : 'Venda') + ' de ' + formatQty(qty) + ' ' + state.ticker + ' a ' + formatMoney(execPrice), side === 'BUY' ? 'success' : 'info');
         }
     } else if ((currentPosSide === 'LONG' && side === 'BUY') || (currentPosSide === 'SHORT' && side === 'SELL')) {
         const newTotalQty = state.position.qty + qty;
@@ -709,7 +713,7 @@ function executeOrder(side, customQty = null, customLabel = null, overrideFee = 
         const newTotalNotional = newAvg * newTotalQty;
 
         if (newTotalNotional > REAL_ACCOUNT_RULES.maxNotionalExposure) {
-            showToast(`Posição total excede o teto de ${formatMoney(REAL_ACCOUNT_RULES.maxNotionalExposure)}.`, 'error');
+            showToast('Posição total excede o teto de ' + formatMoney(REAL_ACCOUNT_RULES.maxNotionalExposure) + '.', 'error');
             return false;
         }
 
@@ -720,501 +724,643 @@ function executeOrder(side, customQty = null, customLabel = null, overrideFee = 
         }
 
         state.balance -= (extraMargin + fee);
-state.realizedPnl -= fee;
-state.position.qty = newTotalQty;
-state.position.avgPrice = Number(newAvg.toFixed(2));
-state.position.marginUsed += extraMargin;
+        state.realizedPnl -= fee;
+        state.position.qty = newTotalQty;
+        state.position.avgPrice = Number(newAvg.toFixed(2));
+        state.position.marginUsed += extraMargin;
 
-recordTrade(timestamp, customLabel || (side === 'BUY' ? 'COMPRA (+PM)' : 'VENDA (+PM)'), qty, execPrice, -fee, equityBeforeTrade);
-if (!customLabel) {
-    showToast(`Posição aumentada: ${formatQty(newTotalQty)} ações | Novo Médio: ${formatMoney(state.position.avgPrice)}`, 'info');
-}
-} else {
-const closingQty = Math.min(qty, state.position.qty);
-const remainingQty = qty - closingQty;
-const grossPnl = currentPosSide === 'LONG'
-    ? (execPrice - state.position.avgPrice) * closingQty
-    : (state.position.avgPrice - execPrice) * closingQty;
+        recordTrade(timestamp, customLabel || (side === 'BUY' ? 'COMPRA (+PM)' : 'VENDA (+PM)'), qty, execPrice, -fee, equityBeforeTrade);
+        if (!customLabel) {
+            showToast('Posição aumentada: ' + formatQty(newTotalQty) + ' ações | Novo Médio: ' + formatMoney(state.position.avgPrice), 'info');
+        }
+    } else {
+        const closingQty = Math.min(qty, state.position.qty);
+        const remainingQty = qty - closingQty;
 
-const proportionalMargin = state.position.marginUsed * (closingQty / state.position.qty);
-const netTradePnl = grossPnl - fee;
+        const grossPnl = currentPosSide === 'LONG'
+            ? (execPrice - state.position.avgPrice) * closingQty
+            : (state.position.avgPrice - execPrice) * closingQty;
 
-state.balance += proportionalMargin + netTradePnl;
-state.realizedPnl += netTradePnl;
-state.position.qty -= closingQty;
-state.position.marginUsed -= proportionalMargin;
+        const proportionalMargin = state.position.marginUsed * (closingQty / state.position.qty);
+        const netTradePnl = grossPnl - fee;
 
-const actionLabel = customLabel || (currentPosSide === 'LONG' ? 'VENDA (Fech.)' : 'COMPRA (Fech.)');
-recordTrade(timestamp, actionLabel, closingQty, execPrice, netTradePnl, equityBeforeTrade);
+        state.balance += proportionalMargin + netTradePnl;
+        state.realizedPnl += netTradePnl;
+        state.position.qty -= closingQty;
+        state.position.marginUsed -= proportionalMargin;
 
-if (state.position.qty === 0) {
-    state.position = { side: null, qty: 0, avgPrice: 0, marginUsed: 0 };
-    state.horizontalLines = state.horizontalLines.filter(l => l.type !== 'stoploss');
-}
+        const actionLabel = customLabel || (currentPosSide === 'LONG' ? 'VENDA (Fech.)' : 'COMPRA (Fech.)');
+        recordTrade(timestamp, actionLabel, closingQty, execPrice, netTradePnl, equityBeforeTrade);
 
-if (!customLabel) {
-    showToast(
-        `Operação fechada: ${netTradePnl >= 0 ? '+' : ''}${formatMoney(netTradePnl)}`,
-        netTradePnl >= 0 ? 'success' : 'error'
-    );
-}
+        if (state.position.qty === 0) {
+            state.position = { side: null, qty: 0, avgPrice: 0, marginUsed: 0 };
+            state.horizontalLines = state.horizontalLines.filter(l => l.type !== 'stoploss');
+        }
 
-if (remainingQty > 0) {
+        if (!customLabel) {
+            showToast(
+                'Operação fechada: ' + (netTradePnl >= 0 ? '+' : '') + formatMoney(netTradePnl),
+                netTradePnl >= 0 ? 'success' : 'error'
+            );
+        }
+
+        if (remainingQty > 0) {
+            updateUI();
+            return executeOrder(side, remainingQty, 'INVERSÃO', 0, 0);
+        }
+    }
+
     updateUI();
-    return executeOrder(side, remainingQty, 'INVERSÃO', 0, 0);
+    drawChart();
+    return true;
 }
-}
-updateUI();
-drawChart();
-return true;
-}
+
 function closeCurrentPosition(reason = 'ZERAGEM') {
-if (!state.position.side || state.position.qty === 0) return;
-const closeSide = state.position.side === 'LONG' ? 'SELL' : 'BUY';
-executeOrder(closeSide, state.position.qty, reason);
+    if (!state.position.side || state.position.qty === 0) return;
+    const closeSide = state.position.side === 'LONG' ? 'SELL' : 'BUY';
+    executeOrder(closeSide, state.position.qty, reason);
 }
+
 function checkMarginCall() {
-if (!state.position.side) return;
-const equity = getCurrentEquity();
-if (equity <= state.position.marginUsed * 0.25) {
-showToast('⚠️ STOP OUT B3! Margem atingiu nível crítico. Posição zerada!', 'error');
-closeCurrentPosition('STOP OUT');
+    if (!state.position.side) return;
+    const equity = getCurrentEquity();
+    if (equity <= state.position.marginUsed * 0.25) {
+        showToast('⚠️ STOP OUT B3! Margem atingiu nível crítico. Posição zerada!', 'error');
+        closeCurrentPosition('STOP OUT');
+    }
 }
-}
+
 function recordTrade(time, type, qty, price, netPnl, equityRef) {
-const pctBanca = equityRef > 0 ? (netPnl / equityRef) * 100 : 0;
-state.tradeHistory.unshift({
-time,
-ticker: state.ticker,
-type,
-qty,
-price,
-netPnl,
-pctBanca
-});
-const tbody = document.getElementById('tradeHistoryBody');
-const tr = document.createElement('tr');
-const pnlClass = netPnl > 0 ? 'positive' : (netPnl < 0 ? 'negative' : 'neutral');
-const opClass = (type.includes('COMPRA') || type.includes('C.LIM')) ? 'positive' : 'sell-blue';
-tr.innerHTML = `
-${time.slice(-5)}${type}${formatQty(qty)}${formatNum(price)}${formatMoney(netPnl)}`;
-tbody.prepend(tr);}
+    const pctBanca = equityRef > 0 ? (netPnl / equityRef) * 100 : 0;
+    state.tradeHistory.unshift({
+        time,
+        ticker: state.ticker,
+        type,
+        qty,
+        price,
+        netPnl,
+        pctBanca
+    });
+
+    const tbody = document.getElementById('tradeHistoryBody');
+    if (!tbody) return;
+    const tr = document.createElement('tr');
+    const pnlClass = netPnl > 0 ? 'positive' : (netPnl < 0 ? 'negative' : 'neutral');
+    const opClass = (type.includes('COMPRA') || type.includes('C.LIM')) ? 'positive' : 'sell-blue';
+
+    tr.innerHTML =
+        '<td class="mono">' + time.slice(-5) + '</td>' +
+        '<td class="' + opClass + '"><strong>' + type + '</strong></td>' +
+        '<td class="mono">' + formatQty(qty) + '</td>' +
+        '<td class="mono">' + formatNum(price) + '</td>' +
+        '<td class="mono ' + pnlClass + '">' + formatMoney(netPnl) + '</td>';
+    tbody.prepend(tr);
+}
+
 // =========================================================================
 // 8. EXPORTAÇÃO PARA EXCEL COM PORCENTAGEM DE GANHO/PERDA
 // =========================================================================
 function exportReportToExcel() {
-if (state.tradeHistory.length === 0) {
-showToast('Nenhuma operação executada para exportar.', 'error');
-return;
+    if (state.tradeHistory.length === 0) {
+        showToast('Nenhuma operação executada para exportar.', 'error');
+        return;
+    }
+    if (typeof XLSX === 'undefined') {
+        showToast('Biblioteca Excel indisponível no momento.', 'error');
+        return;
+    }
+
+    const equity = getCurrentEquity();
+    const totalReturnPct = ((equity - state.initialCapital) / state.initialCapital) * 100;
+
+    const summarySheetData = [
+        { 'Indicador': 'Ativo Operado', 'Valor': state.ticker + ' (' + state.timeframeMinutes + 'm)' },
+        { 'Indicador': 'Banca Inicial (R\$)', 'Valor': Number(state.initialCapital.toFixed(2)) },
+        { 'Indicador': 'Patrimônio Final (R\$)', 'Valor': Number(equity.toFixed(2)) },
+        { 'Indicador': 'Resultado Líquido Total (R\$)', 'Valor': Number((equity - state.initialCapital).toFixed(2)) },
+        { 'Indicador': 'Rentabilidade Total da Banca (%)', 'Valor': (totalReturnPct >= 0 ? '+' : '') + totalReturnPct.toFixed(2) + '%' },
+        { 'Indicador': 'Total de Ordens Executadas', 'Valor': state.tradeHistory.length }
+    ];
+
+    const tradesSheetData = state.tradeHistory.slice().reverse().map((t, idx) => ({
+        'Nº': idx + 1,
+        'Data / Hora': t.time,
+        'Ativo': t.ticker,
+        'Operação': t.type,
+        'Quantidade': t.qty,
+        'Preço Execução (R\$)': Number(t.price.toFixed(2)),
+        'Resultado Líquido (R\$)': Number(t.netPnl.toFixed(2)),
+        'Impacto na Banca (%)': (t.pctBanca >= 0 ? '+' : '') + t.pctBanca.toFixed(2) + '%'
+    }));
+
+    const wb = XLSX.utils.book_new();
+    const wsSummary = XLSX.utils.json_to_sheet(summarySheetData);
+    const wsTrades = XLSX.utils.json_to_sheet(tradesSheetData);
+
+    XLSX.utils.book_append_sheet(wb, wsSummary, 'Resumo_Performance');
+    XLSX.utils.book_append_sheet(wb, wsTrades, 'Historico_Ordens');
+
+    XLSX.writeFile(wb, 'Relatorio_B3_' + state.ticker + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    showToast('Relatório Excel exportado com sucesso!', 'success');
 }
-const equity = getCurrentEquity();
-const totalReturnPct = ((equity - state.initialCapital) / state.initialCapital) * 100;
-const summarySheetData = [
-{ 'Indicador': 'Ativo Operado', 'Valor': ${state.ticker} (${state.timeframe}m) },
-{ 'Indicador': 'Banca Inicial (R$)', 'Valor': Number(state.initialCapital.toFixed(2)) },
-{ 'Indicador': 'Patrimônio Final (R$)', 'Valor': Number(equity.toFixed(2)) },
-{ 'Indicador': 'Resultado Líquido Total (R$)', 'Valor': Number((equity - state.initialCapital).toFixed(2)) },
-{ 'Indicador': 'Rentabilidade Total da Banca (%)', 'Valor': ${totalReturnPct >= 0 ? '+' : ''}${totalReturnPct.toFixed(2)}% },
-{ 'Indicador': 'Total de Ordens Executadas', 'Valor': state.tradeHistory.length }
-];
-const tradesSheetData = state.tradeHistory.slice().reverse().map((t, idx) => ({
-'Nº': idx + 1,
-'Data / Hora': t.time,
-'Ativo': t.ticker,
-'Operação': t.type,
-'Quantidade': t.qty,
-'Preço Execução (R$)': Number(t.price.toFixed(2)),
-'Resultado Líquido (R$)': Number(t.netPnl.toFixed(2)),
-'Impacto na Banca (%)': ${t.pctBanca >= 0 ? '+' : ''}${t.pctBanca.toFixed(2)}%
-}));
-const wb = XLSX.utils.book_new();
-const wsSummary = XLSX.utils.json_to_sheet(summarySheetData);
-const wsTrades = XLSX.utils.json_to_sheet(tradesSheetData);
-XLSX.utils.book_append_sheet(wb, wsSummary, 'Resumo_Performance');
-XLSX.utils.book_append_sheet(wb, wsTrades, 'Historico_Ordens');
-XLSX.writeFile(wb, Relatorio_B3_${state.ticker}_${new Date().toISOString().slice(0, 10)}.xlsx);
-showToast('Relatório Excel exportado com sucesso!', 'success');
-}
+
 // =========================================================================
 // 9. ATUALIZAÇÃO DA INTERFACE
 // =========================================================================
 function updateUI() {
-const floating = getFloatingPnl();
-const equity = getCurrentEquity();
-const elEquity = document.getElementById('uiEquity');
-elEquity.textContent = formatMoney(equity);
-elEquity.className = 'metric-value ' + (equity > state.initialCapital ? 'positive' : equity < state.initialCapital ? 'negative' : 'neutral');
-document.getElementById('uiBalance').textContent = formatMoney(state.balance);
-document.getElementById('uiMargin').textContent = formatMoney(state.position.marginUsed);
-const elFloat = document.getElementById('uiFloatingPnl');
-elFloat.textContent = formatMoney(floating);
-elFloat.className = 'metric-value ' + (floating > 0 ? 'positive' : floating < 0 ? 'negative' : 'neutral');
-const elReal = document.getElementById('uiRealizedPnl');
-elReal.textContent = formatMoney(state.realizedPnl);
-elReal.className = 'metric-value ' + (state.realizedPnl > 0 ? 'positive' : state.realizedPnl < 0 ? 'negative' : 'neutral');
-const totalSec = getSecondsPerCandle();
-document.getElementById('uiCandleTimer').textContent =
-String(state.currentSecond).padStart(2, '0')s / {totalSec}s;
-document.getElementById('uiCandleProgress').style.width = \({(state.currentSecond / totalSec) * 100}\%;  document.getElementById('uiTicker').textContent = \){state.ticker} (\({state.timeframe}m); document.getElementById('uiDate').textContent = Pregão: \){state.activeCandle ? state.activeCandle.date : '--/--/----'};
-document.getElementById('uiPrice').textContent = formatMoney(state.lastPrice);
-const firstOpen = state.candles.length > 0 ? state.candles[0].open : state.lastPrice;
-const dayChangePct = firstOpen > 0 ? ((state.lastPrice - firstOpen) / firstOpen) * 100 : 0;
-const elChange = document.getElementById('uiChange');
-elChange.textContent = dayChangePct >= 0 ? '+' : ''{dayChangePct.toFixed(2)}%;
-elChange.className = 'price-change ' + (dayChangePct >= 0 ? 'positive' : 'negative');
-if (state.activeCandle) {
-const c = state.activeCandle;
-document.getElementById('ohlcTooltip').textContent =
-Candle #\({state.currentIndex + 1} \vert{} A:\){formatNum(c.open)} | M: \({formatNum(c.high)} \vert{} m:\){formatNum(c.low)} | F: formatNum(c.close) ({state.currentSecond}s);
+    const floating = getFloatingPnl();
+    const equity = getCurrentEquity();
+
+    const elEquity = document.getElementById('uiEquity');
+    if (elEquity) {
+        elEquity.textContent = formatMoney(equity);
+        elEquity.className = 'metric-value ' + (equity > state.initialCapital ? 'positive' : equity < state.initialCapital ? 'negative' : 'neutral');
+    }
+
+    const elBal = document.getElementById('uiBalance');
+    if (elBal) elBal.textContent = formatMoney(state.balance);
+
+    const elMargin = document.getElementById('uiMargin');
+    if (elMargin) elMargin.textContent = formatMoney(state.position.marginUsed);
+
+    const elFloat = document.getElementById('uiFloatingPnl');
+    if (elFloat) {
+        elFloat.textContent = formatMoney(floating);
+        elFloat.className = 'metric-value ' + (floating > 0 ? 'positive' : floating < 0 ? 'negative' : 'neutral');
+    }
+
+    const elReal = document.getElementById('uiRealizedPnl');
+    if (elReal) {
+        elReal.textContent = formatMoney(state.realizedPnl);
+        elReal.className = 'metric-value ' + (state.realizedPnl > 0 ? 'positive' : state.realizedPnl < 0 ? 'negative' : 'neutral');
+    }
+
+    const totalSec = getSecondsPerCandle();
+    const elTimer = document.getElementById('uiCandleTimer');
+    if (elTimer) {
+        elTimer.textContent = String(state.currentSecond).padStart(2, '0') + 's / ' + totalSec + 's';
+    }
+    const elProgress = document.getElementById('uiCandleProgress');
+    if (elProgress) {
+        elProgress.style.width = ((state.currentSecond / totalSec) * 100) + '%';
+    }
+
+    const elTicker = document.getElementById('uiTicker');
+    if (elTicker) elTicker.textContent = state.ticker + ' (' + state.timeframeMinutes + 'm)';
+
+    const elDate = document.getElementById('uiDate');
+    if (elDate) elDate.textContent = 'Pregão: ' + (state.activeCandle ? state.activeCandle.date : '--/--/----');
+
+    const elPrice = document.getElementById('uiPrice');
+    if (elPrice) elPrice.textContent = formatMoney(state.lastPrice);
+
+    const firstOpen = state.candles.length > 0 ? state.candles[0].open : state.lastPrice;
+    const dayChangePct = firstOpen > 0 ? ((state.lastPrice - firstOpen) / firstOpen) * 100 : 0;
+    const elChange = document.getElementById('uiChange');
+    if (elChange) {
+        elChange.textContent = (dayChangePct >= 0 ? '+' : '') + dayChangePct.toFixed(2) + '%';
+        elChange.className = 'price-change ' + (dayChangePct >= 0 ? 'positive' : 'negative');
+    }
+
+    if (state.activeCandle) {
+        const c = state.activeCandle;
+        const tooltip = document.getElementById('ohlcTooltip');
+        if (tooltip) {
+            tooltip.textContent = 'Candle #' + (state.currentIndex + 1) + ' | A: ' + formatNum(c.open) + ' | M: ' + formatNum(c.high) + ' | m: ' + formatNum(c.low) + ' | F: ' + formatNum(c.close) + ' (' + state.currentSecond + 's)';
+        }
+    }
+
+    const elAsk = document.getElementById('uiAskPrice');
+    if (elAsk) elAsk.textContent = formatMoney(state.askPrice);
+
+    const elBid = document.getElementById('uiBidPrice');
+    if (elBid) elBid.textContent = formatMoney(state.bidPrice);
+
+    const elSpread = document.getElementById('uiSpread');
+    if (elSpread) elSpread.textContent = formatMoney(state.askPrice - state.bidPrice);
+
+    const qty = parseInt(document.getElementById('orderQty').value, 10) || 0;
+    const est = getOrderEstimate(qty);
+    const elTotal = document.getElementById('uiOrderTotal');
+    if (elTotal) elTotal.textContent = formatMoney(est.volume);
+    const elFee = document.getElementById('uiOrderFee');
+    if (elFee) elFee.textContent = formatMoney(est.fee);
+    const elSlip = document.getElementById('uiOrderSlippage');
+    if (elSlip) elSlip.textContent = formatMoney(est.slippageCost);
+
+    const posContainer = document.getElementById('positionDetails');
+    const btnClose = document.getElementById('btnClosePos') || document.getElementById('btnClosePosition');
+
+    if (state.position.side && state.position.qty > 0) {
+        if (btnClose) btnClose.disabled = false;
+        const sideBadge = state.position.side === 'LONG'
+            ? '<strong class="positive">COMPRADO (Long)</strong>'
+            : '<strong class="sell-blue">VENDIDO (Short)</strong>';
+        const pnlColor = floating >= 0 ? 'positive' : 'negative';
+        const liqPrice = state.position.side === 'LONG'
+            ? Math.max(0.01, state.position.avgPrice - (state.position.marginUsed * 0.75) / state.position.qty)
+            : state.position.avgPrice + (state.position.marginUsed * 0.75) / state.position.qty;
+
+        if (posContainer) {
+            posContainer.className = 'pos-grid';
+            posContainer.innerHTML =
+                '<div class="pos-item"><span>Direção</span>' + sideBadge + '</div>' +
+                '<div class="pos-item"><span>Quantidade</span><strong class="mono">' + formatQty(state.position.qty) + '</strong></div>' +
+                '<div class="pos-item"><span>Preço Médio</span><strong class="mono">' + formatMoney(state.position.avgPrice) + '</strong></div>' +
+                '<div class="pos-item"><span>Stop Out Est.</span><strong class="mono negative">' + formatMoney(liqPrice) + '</strong></div>' +
+                '<div class="pos-item" style="grid-column: span 2;">' +
+                    '<span>Lucro / Prejuízo Aberto</span>' +
+                    '<strong class="mono ' + pnlColor + '" style="font-size: 14px;">' + formatMoney(floating) + '</strong>' +
+                '</div>';
+        }
+    } else {
+        if (btnClose) btnClose.disabled = true;
+        if (posContainer) {
+            posContainer.className = 'empty-state';
+            posContainer.textContent = 'Nenhuma posição aberta no momento.';
+        }
+    }
 }
-document.getElementById('uiAskPrice').textContent = formatMoney(state.askPrice);
-document.getElementById('uiBidPrice').textContent = formatMoney(state.bidPrice);
-document.getElementById('uiSpread').textContent = formatMoney(state.askPrice - state.bidPrice);
-const qty = parseInt(document.getElementById('orderQty').value, 10) || 0;
-const est = getOrderEstimate(qty);
-document.getElementById('uiOrderTotal').textContent = formatMoney(est.volume);
-document.getElementById('uiOrderFee').textContent = formatMoney(est.fee);
-document.getElementById('uiOrderSlippage').textContent = formatMoney(est.slippageCost);
-const posContainer = document.getElementById('positionDetails');
-const btnClose = document.getElementById('btnClosePos');
-if (state.position.side && state.position.qty > 0) {
-btnClose.disabled = false;
-const sideBadge = state.position.side === 'LONG'
-? '<strong class="positive">COMPRADO (Long)</strong>'
-: '<strong class="sell-blue">VENDIDO (Short)</strong>';
-const pnlColor = floating >= 0 ? 'positive' : 'negative';
-const liqPrice = state.position.side === 'LONG'
-? Math.max(0.01, state.position.avgPrice - (state.position.marginUsed * 0.75) / state.position.qty)
-: state.position.avgPrice + (state.position.marginUsed * 0.75) / state.position.qty;
-posContainer.className = 'pos-grid';
-posContainer.innerHTML = `
-`;
-} else {
-btnClose.disabled = true;
-posContainer.className = 'empty-state';
-posContainer.textContent = 'Nenhuma posição aberta no momento.';
-}
-}
+
 // =========================================================================
 // 10. RENDERIZAÇÃO DO GRÁFICO E LINHAS IDENTIFICADAS
 // =========================================================================
 function getVisibleSliceInfo() {
-const series = state.candles.slice(0, state.currentIndex);
-if (state.activeCandle && state.currentIndex < state.candles.length) {
-series.push(state.activeCandle);
+    const series = state.candles.slice(0, state.currentIndex);
+    if (state.activeCandle && state.currentIndex < state.candles.length) {
+        series.push(state.activeCandle);
+    }
+
+    const totalLen = series.length;
+    const maxOffset = Math.max(0, totalLen - 5);
+    state.viewOffset = Math.min(Math.max(0, state.viewOffset), maxOffset);
+
+    const endIdx = totalLen - state.viewOffset;
+    const startIdx = Math.max(0, endIdx - state.visibleCandles);
+    const visible = series.slice(startIdx, endIdx);
+
+    return { series, visible, startIdx, endIdx };
 }
-const totalLen = series.length;
-const maxOffset = Math.max(0, totalLen - 5);
-state.viewOffset = Math.min(Math.max(0, state.viewOffset), maxOffset);
-const endIdx = totalLen - state.viewOffset;
-const startIdx = Math.max(0, endIdx - state.visibleCandles);
-const visible = series.slice(startIdx, endIdx);
-return { series, visible, startIdx, endIdx };
-}
+
 function drawChart() {
-const dpr = window.devicePixelRatio || 1;
-const rect = canvas.parentElement.getBoundingClientRect();
-canvas.width = rect.width * dpr;
-canvas.height = rect.height * dpr;
-ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-const W = rect.width;
-const H = rect.height;
-ctx.clearRect(0, 0, W, H);
-const { visible, startIdx, endIdx } = getVisibleSliceInfo();
-if (visible.length === 0) return;
-const padLeft = 14;
-const padRight = 72;
-const padTop = 34;
-const padBottom = 24;
-const plotW = W - padLeft - padRight;
-const plotH = H - padTop - padBottom;
-let minPrice = Infinity;
-let maxPrice = -Infinity;
-for (let i = 0; i < visible.length; i++) {
-const c = visible[i];
-const idx = startIdx + i;
-if (c.low < minPrice) minPrice = c.low;
-if (c.high > maxPrice) maxPrice = c.high;
-if (state.bbLower[idx] && state.bbLower[idx] < minPrice) minPrice = state.bbLower[idx];
-if (state.bbUpper[idx] && state.bbUpper[idx] > maxPrice) maxPrice = state.bbUpper[idx];
-}
-if (state.position.side && state.position.avgPrice > 0) {
-minPrice = Math.min(minPrice, state.position.avgPrice);
-maxPrice = Math.max(maxPrice, state.position.avgPrice);
-}
-const baseRange = Math.max(0.05, maxPrice - minPrice);
-const midPrice = (maxPrice + minPrice) / 2 + state.yPan;
-const scaledHalfRange = (baseRange * 1.16 * state.yScale) / 2;
-minPrice = Math.max(0.01, midPrice - scaledHalfRange);
-maxPrice = midPrice + scaledHalfRange;
-const priceRange = Math.max(0.02, maxPrice - minPrice);
-const priceToY = (p) => padTop + ((maxPrice - p) / priceRange) * plotH;
-const yToPrice = (y) => maxPrice - ((y - padTop) / plotH) * priceRange;
-state.lastChartMetrics = { padLeft, padRight, padTop, padBottom, plotW, plotH, minPrice, maxPrice, priceToY, yToPrice };
-ctx.strokeStyle = '#1f2638';
-ctx.lineWidth = 1;
-ctx.font = '11px "JetBrains Mono", monospace';
-ctx.fillStyle = '#8b95a5';
-const gridLines = 6;
-for (let g = 0; g <= gridLines; g++) {
-const y = padTop + (plotH / gridLines) * g;
-const pVal = maxPrice - (priceRange / gridLines) * g;
-ctx.beginPath();
-ctx.moveTo(padLeft, y);
-ctx.lineTo(W - padRight, y);
-ctx.stroke();
-ctx.fillText(formatNum(pVal), W - padRight + 8, y + 4);
-}
-const candleSlotW = plotW / Math.max(state.visibleCandles, visible.length);
-const candleBodyW = Math.max(3, candleSlotW * 0.68);
-ctx.strokeStyle = 'rgba(41, 98, 255, 0.55)';
-ctx.lineWidth = 1.2;
-[state.bbUpper, state.bbLower].forEach(band => {
-ctx.beginPath();
-let started = false;
-for (let i = startIdx; i < endIdx; i++) {
-const val = band[i];
-if (val === null || val === undefined) continue;
-const x = padLeft + (i - startIdx + 0.5) * candleSlotW;
-const y = priceToY(val);
-if (!started) { ctx.moveTo(x, y); started = true; }
-else { ctx.lineTo(x, y); }
-}
-ctx.stroke();
-});
-ctx.strokeStyle = '#ffb300';
-ctx.lineWidth = 1.6;
-ctx.beginPath();
-let emaStarted = false;
-for (let i = startIdx; i < endIdx; i++) {
-const val = state.ema9[i];
-if (val === undefined) continue;
-const x = padLeft + (i - startIdx + 0.5) * candleSlotW;
-const y = priceToY(val);
-if (!emaStarted) { ctx.moveTo(x, y); emaStarted = true; }
-else { ctx.lineTo(x, y); }
-}
-ctx.stroke();
-for (let i = 0; i < visible.length; i++) {
-const c = visible[i];
-const xCenter = padLeft + (i + 0.5) * candleSlotW;
-const isBull = c.close >= c.open;
-const color = isBull ? '#00c853' : '#ff3d57';
-const yHigh = priceToY(c.high);
-const yLow = priceToY(c.low);
-const yOpen = priceToY(c.open);
-const yClose = priceToY(c.close);
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-ctx.strokeStyle = color;
-ctx.lineWidth = 1.3;
-ctx.beginPath();
-ctx.moveTo(xCenter, yHigh);
-ctx.lineTo(xCenter, yLow);
-ctx.stroke();
+    const W = rect.width;
+    const H = rect.height;
+    ctx.clearRect(0, 0, W, H);
 
-const bodyTop = Math.min(yOpen, yClose);
-const bodyH = Math.max(2, Math.abs(yClose - yOpen));
-ctx.fillStyle = color;
-ctx.fillRect(xCenter - candleBodyW / 2, bodyTop, candleBodyW, bodyH);
-}
-// Linha do Preço Médio da Posição Aberta
-if (state.position.side && state.position.avgPrice > 0) {
-const yAvg = priceToY(state.position.avgPrice);
-ctx.strokeStyle = state.position.side === 'LONG' ? '#00c853' : '#2962ff';
-ctx.setLineDash([5, 5]);
-ctx.lineWidth = 1.6;
-ctx.beginPath();
-ctx.moveTo(padLeft, yAvg);
-ctx.lineTo(W - padRight, yAvg);
-ctx.stroke();
-ctx.setLineDash([]);
-const posTag = `POSIÇÃO ${state.position.side} (${formatQty(state.position.qty)}): MÉDIO ${formatNum(state.position.avgPrice)}`;
-ctx.font = 'bold 10px "Inter", sans-serif';
-const posBoxW = ctx.measureText(posTag).width + 12;
+    const { visible, startIdx, endIdx } = getVisibleSliceInfo();
+    if (visible.length === 0) return;
 
-ctx.fillStyle = state.position.side === 'LONG' ? '#00c853' : '#2962ff';
-ctx.fillRect(padLeft + 4, yAvg - 16, posBoxW, 15);
-ctx.fillStyle = '#fff';
-ctx.fillText(posTag, padLeft + 10, yAvg - 5);
-}
-// Linhas do Usuário com numeração (#1, #2...) e identificação de papel na operação
-const lineStyles = {
-support:   { color: '#00c853', tag: 'SUPORTE', dash: [] },
-stoploss:  { color: '#ff3d57', tag: 'STOP LOSS', dash: [6, 3] },
-buylimit:  { color: '#2962ff', tag: 'COMPRA LIMITE', dash: [4, 4] },
-selllimit: { color: '#ff9100', tag: 'VENDA LIMITE', dash: [4, 4] }
-};
-state.horizontalLines.forEach((line, idx) => {
-const y = priceToY(line.price);
-if (y < padTop - 10 || y > H - padBottom + 10) return;
-const st = lineStyles[line.type] || lineStyles.support;
-const isHovered = idx === state.hoveredLineIndex || idx === state.draggingLineIndex;
+    const padLeft = 14;
+    const padRight = 72;
+    const padTop = 34;
+    const padBottom = 24;
+    const plotW = W - padLeft - padRight;
+    const plotH = H - padTop - padBottom;
 
-ctx.strokeStyle = st.color;
-ctx.lineWidth = isHovered ? 2.8 : 1.8;
-ctx.setLineDash(st.dash);
-ctx.beginPath();
-ctx.moveTo(padLeft, y);
-ctx.lineTo(W - padRight, y);
-ctx.stroke();
-ctx.setLineDash([]);
+    let minPrice = Infinity;
+    let maxPrice = -Infinity;
 
-let tagText = `#${line.id} ${st.tag}: ${formatNum(line.price)}`;
-if (line.type === 'buylimit' || line.type === 'selllimit') {
-    const role = getLineRoleDescription(line);
-    tagText = `#${line.id} ${st.tag} (${formatQty(line.qty)} | ${role}): ${formatNum(line.price)}`;
+    for (let i = 0; i < visible.length; i++) {
+        const c = visible[i];
+        const idx = startIdx + i;
+        if (c.low < minPrice) minPrice = c.low;
+        if (c.high > maxPrice) maxPrice = c.high;
+        if (state.bbLower[idx] && state.bbLower[idx] < minPrice) minPrice = state.bbLower[idx];
+        if (state.bbUpper[idx] && state.bbUpper[idx] > maxPrice) maxPrice = state.bbUpper[idx];
+    }
+
+    if (state.position.side && state.position.avgPrice > 0) {
+        minPrice = Math.min(minPrice, state.position.avgPrice);
+        maxPrice = Math.max(maxPrice, state.position.avgPrice);
+    }
+
+    const baseRange = Math.max(0.05, maxPrice - minPrice);
+    const midPrice = (maxPrice + minPrice) / 2 + state.yPan;
+    const scaledHalfRange = (baseRange * 1.16 * state.yScale) / 2;
+
+    minPrice = Math.max(0.01, midPrice - scaledHalfRange);
+    maxPrice = midPrice + scaledHalfRange;
+    const priceRange = Math.max(0.02, maxPrice - minPrice);
+
+    const priceToY = (p) => padTop + ((maxPrice - p) / priceRange) * plotH;
+    const yToPrice = (y) => maxPrice - ((y - padTop) / plotH) * priceRange;
+
+    state.lastChartMetrics = { padLeft, padRight, padTop, padBottom, plotW, plotH, minPrice, maxPrice, priceToY, yToPrice };
+
+    ctx.strokeStyle = '#1f2638';
+    ctx.lineWidth = 1;
+    ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#8b95a5';
+
+    const gridLines = 6;
+    for (let g = 0; g <= gridLines; g++) {
+        const y = padTop + (plotH / gridLines) * g;
+        const pVal = maxPrice - (priceRange / gridLines) * g;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(W - padRight, y);
+        ctx.stroke();
+        ctx.fillText(formatNum(pVal), W - padRight + 8, y + 4);
+    }
+
+    const candleSlotW = plotW / Math.max(state.visibleCandles, visible.length);
+    const candleBodyW = Math.max(3, candleSlotW * 0.68);
+
+    ctx.strokeStyle = 'rgba(41, 98, 255, 0.55)';
+    ctx.lineWidth = 1.2;
+    [state.bbUpper, state.bbLower].forEach(band => {
+        ctx.beginPath();
+        let started = false;
+        for (let i = startIdx; i < endIdx; i++) {
+            const val = band[i];
+            if (val === null || val === undefined) continue;
+            const x = padLeft + (i - startIdx + 0.5) * candleSlotW;
+            const y = priceToY(val);
+            if (!started) { ctx.moveTo(x, y); started = true; }
+            else { ctx.lineTo(x, y); }
+        }
+        ctx.stroke();
+    });
+
+    ctx.strokeStyle = '#ffb300';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    let emaStarted = false;
+    for (let i = startIdx; i < endIdx; i++) {
+        const val = state.ema9[i];
+        if (val === undefined) continue;
+        const x = padLeft + (i - startIdx + 0.5) * candleSlotW;
+        const y = priceToY(val);
+        if (!emaStarted) { ctx.moveTo(x, y); emaStarted = true; }
+        else { ctx.lineTo(x, y); }
+    }
+    ctx.stroke();
+
+    for (let i = 0; i < visible.length; i++) {
+        const c = visible[i];
+        const xCenter = padLeft + (i + 0.5) * candleSlotW;
+        const isBull = c.close >= c.open;
+        const color = isBull ? '#00c853' : '#ff3d57';
+
+        const yHigh = priceToY(c.high);
+        const yLow = priceToY(c.low);
+        const yOpen = priceToY(c.open);
+        const yClose = priceToY(c.close);
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(xCenter, yHigh);
+        ctx.lineTo(xCenter, yLow);
+        ctx.stroke();
+
+        const bodyTop = Math.min(yOpen, yClose);
+        const bodyH = Math.max(2, Math.abs(yClose - yOpen));
+        ctx.fillStyle = color;
+        ctx.fillRect(xCenter - candleBodyW / 2, bodyTop, candleBodyW, bodyH);
+    }
+
+    if (state.position.side && state.position.avgPrice > 0) {
+        const yAvg = priceToY(state.position.avgPrice);
+        ctx.strokeStyle = state.position.side === 'LONG' ? '#00c853' : '#2962ff';
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yAvg);
+        ctx.lineTo(W - padRight, yAvg);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const posTag = 'POSIÇÃO ' + state.position.side + ' (' + formatQty(state.position.qty) + '): MÉDIO ' + formatNum(state.position.avgPrice);
+        ctx.font = 'bold 10px "Inter", sans-serif';
+        const posBoxW = ctx.measureText(posTag).width + 12;
+
+        ctx.fillStyle = state.position.side === 'LONG' ? '#00c853' : '#2962ff';
+        ctx.fillRect(padLeft + 4, yAvg - 16, posBoxW, 15);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(posTag, padLeft + 10, yAvg - 5);
+    }
+
+    const lineStyles = {
+        support:   { color: '#00c853', tag: 'SUPORTE', dash: [] },
+        stoploss:  { color: '#ff3d57', tag: 'STOP LOSS', dash: [6, 3] },
+        buylimit:  { color: '#2962ff', tag: 'COMPRA LIMITE', dash: [4, 4] },
+        selllimit: { color: '#ff9100', tag: 'VENDA LIMITE', dash: [4, 4] }
+    };
+
+    state.horizontalLines.forEach((line, idx) => {
+        const y = priceToY(line.price);
+        if (y < padTop - 10 || y > H - padBottom + 10) return;
+
+        const st = lineStyles[line.type] || lineStyles.support;
+        const isHovered = idx === state.hoveredLineIndex || idx === state.draggingLineIndex;
+
+        ctx.strokeStyle = st.color;
+        ctx.lineWidth = isHovered ? 2.8 : 1.8;
+        ctx.setLineDash(st.dash);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(W - padRight, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        let tagText = '#' + line.id + ' ' + st.tag + ': ' + formatNum(line.price);
+        if (line.type === 'buylimit' || line.type === 'selllimit') {
+            const role = getLineRoleDescription(line);
+            tagText = '#' + line.id + ' ' + st.tag + ' (' + formatQty(line.qty) + ' | ' + role + '): ' + formatNum(line.price);
+        }
+
+        ctx.font = 'bold 10px "Inter", sans-serif';
+        const boxW = ctx.measureText(tagText).width + 14;
+
+        ctx.fillStyle = st.color;
+        ctx.fillRect(W - padRight - boxW - 6, y - 16, boxW, 15);
+        ctx.fillStyle = (line.type === 'support' || line.type === 'selllimit') ? '#0b0e14' : '#ffffff';
+        ctx.fillText(tagText, W - padRight - boxW, y - 5);
+    });
+
+    if (state.lastPrice > 0) {
+        const yLast = priceToY(state.lastPrice);
+        if (yLast >= padTop && yLast <= H - padBottom) {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.setLineDash([2, 3]);
+            ctx.beginPath();
+            ctx.moveTo(padLeft, yLast);
+            ctx.lineTo(W - padRight, yLast);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#2962ff';
+            ctx.fillRect(W - padRight + 2, yLast - 9, padRight - 4, 18);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            ctx.fillText(formatNum(state.lastPrice), W - padRight + 8, yLast + 4);
+        }
+    }
+
+    if (state.mouseX > padLeft && state.mouseX < W - padRight &&
+        state.mouseY > padTop && state.mouseY < H - padBottom) {
+        const hoverPrice = yToPrice(state.mouseY);
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.25)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, state.mouseY);
+        ctx.lineTo(W - padRight, state.mouseY);
+        ctx.moveTo(state.mouseX, padTop);
+        ctx.lineTo(state.mouseX, H - padBottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(W - padRight + 2, state.mouseY - 9, padRight - 4, 18);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.fillText(formatNum(hoverPrice), W - padRight + 8, state.mouseY + 4);
+    }
 }
 
-ctx.font = 'bold 10px "Inter", sans-serif';
-const boxW = ctx.measureText(tagText).width + 14;
-
-ctx.fillStyle = st.color;
-ctx.fillRect(W - padRight - boxW - 6, y - 16, boxW, 15);
-ctx.fillStyle = (line.type === 'support' || line.type === 'selllimit') ? '#0b0e14' : '#ffffff';
-ctx.fillText(tagText, W - padRight - boxW, y - 5);
-});
-if (state.lastPrice > 0) {
-const yLast = priceToY(state.lastPrice);
-if (yLast >= padTop && yLast <= H - padBottom) {
-ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-ctx.setLineDash([2, 3]);
-ctx.beginPath();
-ctx.moveTo(padLeft, yLast);
-ctx.lineTo(W - padRight, yLast);
-ctx.stroke();
-ctx.setLineDash([]);
-    ctx.fillStyle = '#2962ff';
-    ctx.fillRect(W - padRight + 2, yLast - 9, padRight - 4, 18);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 11px "JetBrains Mono", monospace';
-    ctx.fillText(formatNum(state.lastPrice), W - padRight + 8, yLast + 4);
-}
-}
-if (state.mouseX > padLeft && state.mouseX < W - padRight &&
-state.mouseY > padTop && state.mouseY < H - padBottom) {
-const hoverPrice = yToPrice(state.mouseY);
-ctx.strokeStyle = 'rgba(226, 232, 240, 0.25)';
-ctx.setLineDash([3, 3]);
-ctx.beginPath();
-ctx.moveTo(padLeft, state.mouseY);
-ctx.lineTo(W - padRight, state.mouseY);
-ctx.moveTo(state.mouseX, padTop);
-ctx.lineTo(state.mouseX, H - padBottom);
-ctx.stroke();
-ctx.setLineDash([]);
-ctx.fillStyle = '#334155';
-ctx.fillRect(W - padRight + 2, state.mouseY - 9, padRight - 4, 18);
-ctx.fillStyle = '#f8fafc';
-ctx.font = '11px "JetBrains Mono", monospace';
-ctx.fillText(formatNum(hoverPrice), W - padRight + 8, state.mouseY + 4);
-}
-}
 // =========================================================================
 // 11. CONTROLES DO SIMULADOR & EVENTOS DO MOUSE
 // =========================================================================
 function startSimulation() {
-if (state.isPlaying) return;
-state.isPlaying = true;
-const btn = document.getElementById('btnPlayPause');
-btn.textContent = '⏸ Pausar';
-btn.style.backgroundColor = '#ff9100';
-state.timerId = setInterval(stepOneSecond, state.speedMs);
+    if (state.isPlaying) return;
+    state.isPlaying = true;
+    const btn = document.getElementById('btnPlayPause');
+    if (btn) {
+        btn.textContent = '⏸ Pausar';
+        btn.style.backgroundColor = '#ff9100';
+    }
+    state.timerId = setInterval(stepOneSecond, state.speedMs);
 }
+
 function pauseSimulation() {
-state.isPlaying = false;
-const btn = document.getElementById('btnPlayPause');
-btn.textContent = '▶ Iniciar Pregão';
-btn.style.backgroundColor = '';
-if (state.timerId) {
-clearInterval(state.timerId);
-state.timerId = null;
+    state.isPlaying = false;
+    const btn = document.getElementById('btnPlayPause');
+    if (btn) {
+        btn.textContent = '▶ Iniciar Pregão';
+        btn.style.backgroundColor = '';
+    }
+    if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+    }
 }
-}
+
 function togglePlayPause() {
-if (state.isPlaying) pauseSimulation();
-else startSimulation();
+    if (state.isPlaying) pauseSimulation();
+    else startSimulation();
 }
+
 function setSpeed(ms) {
-state.speedMs = ms;
-document.querySelectorAll('.speed-btn').forEach(btn => {
-btn.classList.toggle('active', parseInt(btn.dataset.speed, 10) === ms);
-});
-if (state.isPlaying) {
-pauseSimulation();
-startSimulation();
+    state.speedMs = ms;
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.speed, 10) === ms);
+    });
+    if (state.isPlaying) {
+        pauseSimulation();
+        startSimulation();
+    }
 }
-}
+
 function setTimeframe(tfMinutes) {
-if (state.timeframeMinutes === tfMinutes) return;
-const wasPlaying = state.isPlaying;
-pauseSimulation();
-const oldSecPerCandle = state.timeframeMinutes * 60;
-const totalElapsedSeconds = (state.currentIndex * oldSecPerCandle) + state.currentSecond;
-state.timeframeMinutes = tfMinutes;
-document.querySelectorAll('.tf-btn').forEach(btn => {
-btn.classList.toggle('active', parseInt(btn.dataset.tf, 10) === tfMinutes);
-});
-const newSecPerCandle = getSecondsPerCandle();
-document.getElementById('uiTopSubtitle').textContent = Modo Realista B3 | Tempo Gráfico: ${tfMinutes}m (${newSecPerCandle}s);
-document.getElementById('uiTimerLabel').textContent = Candle (${newSecPerCandle}s);
-state.candles = buildTimeframeCandles(state.baseCandles, tfMinutes);
-const newIndex = Math.min(state.candles.length - 1, Math.floor(totalElapsedSeconds / newSecPerCandle));
-const newSecond = totalElapsedSeconds % newSecPerCandle;
-state.currentIndex = newIndex;
-state.currentSecond = 0;
-const target = state.candles[state.currentIndex];
-if (target) {
-state.activeCandle = {
-date: target.date,
-open: target.open,
-high: target.open,
-low: target.open,
-close: target.open
-};
-for (let s = 1; s <= newSecond; s++) {
-    const p = computeIntradayPrice(target, s, newSecPerCandle);
-    state.activeCandle.close = p;
-    if (p > state.activeCandle.high) state.activeCandle.high = p;
-    if (p < state.activeCandle.low) state.activeCandle.low = p;
+    if (state.timeframeMinutes === tfMinutes) return;
+
+    const wasPlaying = state.isPlaying;
+    pauseSimulation();
+
+    const oldSecPerCandle = state.timeframeMinutes * 60;
+    const totalElapsedSeconds = (state.currentIndex * oldSecPerCandle) + state.currentSecond;
+
+    state.timeframeMinutes = tfMinutes;
+
+    document.querySelectorAll('.tf-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.tf, 10) === tfMinutes);
+    });
+
+    const newSecPerCandle = getSecondsPerCandle();
+    const sub = document.getElementById('uiTopSubtitle');
+    if (sub) sub.textContent = 'Modo Realista B3 | Tempo Gráfico: ' + tfMinutes + 'm (' + newSecPerCandle + 's)';
+    const tLabel = document.getElementById('uiTimerLabel');
+    if (tLabel) tLabel.textContent = 'Candle (' + newSecPerCandle + 's)';
+
+    state.candles = buildTimeframeCandles(state.baseCandles, tfMinutes);
+
+    const newIndex = Math.min(state.candles.length - 1, Math.floor(totalElapsedSeconds / newSecPerCandle));
+    const newSecond = totalElapsedSeconds % newSecPerCandle;
+
+    state.currentIndex = newIndex;
+    state.currentSecond = 0;
+
+    const target = state.candles[state.currentIndex];
+    if (target) {
+        state.activeCandle = {
+            date: target.date,
+            open: target.open,
+            high: target.open,
+            low: target.open,
+            close: target.open
+        };
+
+        for (let s = 1; s <= newSecond; s++) {
+            const p = computeIntradayPrice(target, s, newSecPerCandle);
+            state.activeCandle.close = p;
+            if (p > state.activeCandle.high) state.activeCandle.high = p;
+            if (p < state.activeCandle.low) state.activeCandle.low = p;
+        }
+        state.currentSecond = newSecond;
+        updateMarketPrice(state.activeCandle.close);
+    }
+
+    state.viewOffset = 0;
+    recalculateIndicators();
+    updateUI();
+    drawChart();
+
+    if (wasPlaying) startSimulation();
+    showToast('Tempo gráfico alterado para ' + tfMinutes + 'm mantendo sua operação aberta.', 'info');
 }
-state.currentSecond = newSecond;
-updateMarketPrice(state.activeCandle.close);
-}
-state.viewOffset = 0;
-recalculateIndicators();
-updateUI();
-drawChart();
-if (wasPlaying) startSimulation();
-showToast(Tempo gráfico alterado para ${tfMinutes}m mantendo sua operação aberta., 'info');
-}
+
 function loadMarketDataset(ticker, label, base1mCandles) {
-pauseSimulation();
-state.ticker = ticker;
-state.marketLabel = label;
-state.baseCandles = base1mCandles;
-state.candles = buildTimeframeCandles(base1mCandles, state.timeframeMinutes);
-const startIdx = Math.min(25, Math.max(0, state.candles.length - 5));
-state.currentIndex = startIdx;
-const selectedCap = parseFloat(document.getElementById('capitalSelect').value) || 1000.00;
-state.initialCapital = selectedCap;
-state.balance = selectedCap;
-state.realizedPnl = 0;
-state.position = { side: null, qty: 0, avgPrice: 0, marginUsed: 0 };
-state.tradeHistory = [];
-state.visibleCandles = 55;
-state.viewOffset = 0;
-state.yScale = 1.0;
-state.yPan = 0.0;
-state.horizontalLines = [];
-state.nextLineNumber = 1;
-state.drawingMode = null;
-updateDrawingButtonsUI();
-document.getElementById('tradeHistoryBody').innerHTML = '';
-initActiveCandle();
-recalculateIndicators();
-updateUI();
-drawChart();
+    pauseSimulation();
+    state.ticker = ticker;
+    state.marketLabel = label;
+    state.baseCandles = base1mCandles;
+    state.candles = buildTimeframeCandles(base1mCandles, state.timeframeMinutes);
+
+    const startIdx = Math.min(25, Math.max(0, state.candles.length - 5));
+    state.currentIndex = startIdx;
+
+    const selectedCap = parseFloat(document.getElementById('capitalSelect').value) || 1000.00;
+    state.initialCapital = selectedCap;
+    state.balance = selectedCap;
+    state.realizedPnl = 0;
+    state.position = { side: null, qty: 0, avgPrice: 0, marginUsed: 0 };
+    state.tradeHistory = [];
+    state.visibleCandles = 55;
+    state.viewOffset = 0;
+    state.yScale = 1.0;
+    state.yPan = 0.0;
+    state.horizontalLines = [];
+    state.nextLineNumber = 1;
+    state.drawingMode = null;
+    updateDrawingButtonsUI();
+
+    const tbody = document.getElementById('tradeHistoryBody');
+    if (tbody) tbody.innerHTML = '';
+
+    initActiveCandle();
+    recalculateIndicators();
+    updateUI();
+    drawChart();
 }
+
 function findHoveredLineIndex(mouseY) {
 if (!state.lastChartMetrics) return -1;
 const { priceToY } = state.lastChartMetrics;
@@ -1232,6 +1378,7 @@ if (type === 'selllimit') return 'Venda Limite';
 return 'Linha';
 }
 function setupChartInteractions() {
+if (!canvas) return;
 canvas.addEventListener('wheel', function(e) {
 e.preventDefault();
 if (e.shiftKey) {
@@ -1256,11 +1403,11 @@ if (state.drawingMode) {
         const orderQty = parseInt(document.getElementById('orderQty').value, 10) || 100;
 
         if (state.drawingMode === 'buylimit' && clickedPrice >= state.askPrice) {
-            showToast(`Compra Limite deve ficar ABAIXO do Ask (${formatMoney(state.askPrice)}).`, 'error');
+            showToast('Compra Limite deve ficar ABAIXO do Ask (' + formatMoney(state.askPrice) + ').', 'error');
             return;
         }
         if (state.drawingMode === 'selllimit' && clickedPrice <= state.bidPrice) {
-            showToast(`Venda Limite deve ficar ACIMA do Bid (${formatMoney(state.bidPrice)}).`, 'error');
+            showToast('Venda Limite deve ficar ACIMA do Bid (' + formatMoney(state.bidPrice) + ').', 'error');
             return;
         }
 
@@ -1279,10 +1426,10 @@ if (state.drawingMode) {
         state.horizontalLines.push(newLine);
 
         const roleText = (state.drawingMode === 'buylimit' || state.drawingMode === 'selllimit')
-            ? ` (${formatQty(orderQty)} ações - ${getLineRoleDescription(newLine)})`
+            ? (' (' + formatQty(orderQty) + ' ações - ' + getLineRoleDescription(newLine) + ')')
             : '';
 
-        showToast(`#${lineId} ${getLineDisplayName(state.drawingMode)}${roleText} definida em ${formatMoney(clickedPrice)}`, 'success');
+        showToast('#' + lineId + ' ' + getLineDisplayName(state.drawingMode) + roleText + ' definida em ' + formatMoney(clickedPrice), 'success');
 
         if (state.drawingMode === 'stoploss') {
             checkStopLossLines();
@@ -1353,12 +1500,12 @@ state.draggingLineIndex = -1;
 if (movedLine) {
 if (movedLine.type === 'buylimit' && movedLine.price >= state.askPrice) {
 movedLine.price = Number(Math.max(0.01, state.askPrice - 0.01).toFixed(2));
-showToast(#${movedLine.id} Compra Limite ajustada para 1 tick abaixo do Ask (${formatMoney(movedLine.price)})., 'error');
+showToast('#' + movedLine.id + ' Compra Limite ajustada para 1 tick abaixo do Ask (' + formatMoney(movedLine.price) + ').', 'error');
 } else if (movedLine.type === 'selllimit' && movedLine.price <= state.bidPrice) {
 movedLine.price = Number((state.bidPrice + 0.01).toFixed(2));
-showToast(#${movedLine.id} Venda Limite ajustada para 1 tick acima do Bid (${formatMoney(movedLine.price)})., 'error');
+showToast('#' + movedLine.id + ' Venda Limite ajustada para 1 tick acima do Bid (' + formatMoney(movedLine.price) + ').', 'error');
 } else {
-showToast(#${movedLine.id} ${getLineDisplayName(movedLine.type)} ajustada para ${formatMoney(movedLine.price)});
+showToast('#' + movedLine.id + ' ' + getLineDisplayName(movedLine.type) + ' ajustada para ' + formatMoney(movedLine.price));
 }
         if (movedLine.type === 'stoploss') {
             checkStopLossLines();
@@ -1379,7 +1526,7 @@ const hitIdx = findHoveredLineIndex(y);
 if (hitIdx !== -1) {
 const removed = state.horizontalLines.splice(hitIdx, 1)[0];
 state.hoveredLineIndex = -1;
-showToast(#${removed.id} ${getLineDisplayName(removed.type)} removida.);
+showToast('#' + removed.id + ' ' + getLineDisplayName(removed.type) + ' removida.');
 drawChart();
 }
 });
@@ -1409,7 +1556,7 @@ btn.addEventListener('click', () => setTimeframe(parseInt(btn.dataset.tf, 10)));
 });
 document.getElementById('capitalSelect').addEventListener('change', () => {
 loadMarketDataset(state.ticker, state.marketLabel, state.baseCandles);
-showToast(Banca inicial alterada para ${formatMoney(state.initialCapital)}.);
+showToast('Banca inicial alterada para ' + formatMoney(state.initialCapital) + '.');
 });
 document.getElementById('presetSelect').addEventListener('change', (e) => {
 const data = generatePresetData(e.target.value);
@@ -1429,7 +1576,10 @@ if (state.drawingMode) updateDrawingButtonsUI();
 });
 document.getElementById('btnBuy').addEventListener('click', () => executeOrder('BUY'));
 document.getElementById('btnSell').addEventListener('click', () => executeOrder('SELL'));
-document.getElementById('btnClosePos').addEventListener('click', () => closeCurrentPosition('ZERAGEM'));
+const btnClose = document.getElementById('btnClosePos') || document.getElementById('btnClosePosition');
+if (btnClose) {
+btnClose.addEventListener('click', () => closeCurrentPosition('ZERAGEM'));
+}
 document.getElementById('btnAddSupport').addEventListener('click', () => setDrawingMode('support'));
 document.getElementById('btnAddStopLoss').addEventListener('click', () => setDrawingMode('stoploss'));
 document.getElementById('btnAddBuyLimit').addEventListener('click', () => setDrawingMode('buylimit'));
