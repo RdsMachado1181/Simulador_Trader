@@ -12,7 +12,7 @@
 </head>
 <body>
 
-    <!-- Barra Superior -->
+    <!-- Barra Superior Compacta -->
     <header class="topbar">
         <div class="brand">
             <span class="logo-badge">B3</span>
@@ -31,19 +31,18 @@
                     <option value="5000">R$ 5.000,00</option>
                     <option value="10000">R$ 10.000,00</option>
                 </select>
-                <span class="currency-label">Regra B3:</span>
-                <span class="currency-value" id="eraCurrencyBadge">R$ (Alav. 20x | Teto 100k)</span>
+                <span class="currency-value" id="eraCurrencyBadge">R$ (20x | Teto 100k)</span>
             </div>
 
             <select id="presetSelect" class="select-input">
-                <option value="PETR4_2024">PETR4 - Tendência &amp; Volatilidade (R$)</option>
-                <option value="VALE3_2020">VALE3 - Choque de Mercado (R$)</option>
-                <option value="BOVA11_VOL">BOVA11 - Alta Liquidez Índice (R$)</option>
-                <option value="MGLU3_BEAR">MGLU3 - Mercado de Baixa / Short (R$)</option>
+                <option value="PETR4_2024">PETR4 - Tendência &amp; Volatilidade</option>
+                <option value="VALE3_2020">VALE3 - Choque de Mercado</option>
+                <option value="BOVA11_VOL">BOVA11 - Alta Liquidez Índice</option>
+                <option value="MGLU3_BEAR">MGLU3 - Mercado de Baixa / Short</option>
             </select>
 
             <label for="fileUpload" class="btn btn-secondary">
-                📂 Carregar Excel / B3 / CSV
+                📂 Carregar Excel / B3
                 <input type="file" id="fileUpload" accept=".xlsx,.xls,.csv,.txt" hidden>
             </label>
         </div>
@@ -55,20 +54,20 @@
             
             <div class="speed-group">
                 <span>Vel:</span>
-                <button class="speed-btn active" data-speed="1000">1x (Real)</button>
+                <button class="speed-btn active" data-speed="1000">1x</button>
                 <button class="speed-btn" data-speed="250">4x</button>
                 <button class="speed-btn" data-speed="50">20x</button>
             </div>
 
             <button id="btnReset" class="btn btn-danger-outline">↻ Resetar</button>
-            <button id="btnExportExcel" class="btn btn-outline">📊 Relatório Excel (%)</button>
+            <button id="btnExportExcel" class="btn btn-outline">📊 Excel (%)</button>
         </div>
     </header>
 
-    <!-- Barra de Métricas -->
+    <!-- Barra de Métricas Compacta em Uma Linha -->
     <section class="metrics-bar">
         <div class="metric-card">
-            <span class="metric-label">Patrimônio Líquido</span>
+            <span class="metric-label">Patrimônio</span>
             <span class="metric-value neutral" id="uiEquity">R$ 1.000,00</span>
         </div>
         <div class="metric-card">
@@ -76,19 +75,19 @@
             <span class="metric-value neutral" id="uiBalance">R$ 1.000,00</span>
         </div>
         <div class="metric-card">
-            <span class="metric-label">Margem Alocada (20x)</span>
+            <span class="metric-label">Margem (20x)</span>
             <span class="metric-value neutral" id="uiMargin">R$ 0,00</span>
         </div>
         <div class="metric-card">
-            <span class="metric-label">Resultado Aberto</span>
+            <span class="metric-label">Res. Aberto</span>
             <span class="metric-value neutral" id="uiFloatingPnl">R$ 0,00</span>
         </div>
         <div class="metric-card">
-            <span class="metric-label">Resultado Realizado</span>
+            <span class="metric-label">Res. Realizado</span>
             <span class="metric-value neutral" id="uiRealizedPnl">R$ 0,00</span>
         </div>
         <div class="metric-card">
-            <span class="metric-label" id="uiTimerLabel">Tempo do Candle (60s)</span>
+            <span class="metric-label" id="uiTimerLabel">Candle (60s)</span>
             <div class="timer-wrapper">
                 <span class="metric-value neutral" id="uiCandleTimer">00s / 60s</span>
                 <div class="timer-bar-bg">
@@ -98,7 +97,7 @@
         </div>
     </section>
 
-    <!-- Área Principal: 2 Colunas (Esquerda: Boleta + Posição + Histórico | Direita: Gráfico Expandido) -->
+    <!-- Área Principal: 2 Colunas -->
     <main class="workspace">
         
         <!-- COLUNA DA ESQUERDA -->
@@ -121,7 +120,7 @@
                     <strong class="mono" id="uiBidPrice">R$ 0,00</strong>
                 </div>
 
-                <div style="margin-top: 10px;">
+                <div style="margin-top: 8px;">
                     <label for="orderQty" style="font-size: 11px; color: var(--text-muted);">Quantidade (Máx. 10.000 ações/ordem)</label>
                     <input type="number" id="orderQty" class="text-input" value="100" min="1" max="10000" step="100">
                 </div>
@@ -198,11 +197,12 @@
         <section class="chart-section">
             <div class="chart-header">
                 <div class="asset-info">
-                    <h2 id="uiTicker" style="font-size: 16px;">PETR4 (1m)</h2>
+                    <h2 id="uiTicker" style="font-size: 15px;">PETR4 (1m)</h2>
                     <div class="speed-group">
                         <span>Tempo:</span>
                         <button class="tf-btn active" data-tf="1">1m</button>
                         <button class="tf-btn" data-tf="5">5m</button>
+                        <button class="tf-btn" data-tf="15">15m</button>
                     </div>
                     <span class="badge-date" id="uiDate">Pregão: --/--/----</span>
                     <span class="current-price" id="uiPrice">R$ 0,00</span>
@@ -214,13 +214,13 @@
                     <button id="btnAddStopLoss" class="btn btn-tool btn-stoploss">+ Stop Loss</button>
                     <button id="btnAddBuyLimit" class="btn btn-tool btn-buylimit">+ Compra Limit</button>
                     <button id="btnAddSellLimit" class="btn btn-tool btn-selllimit">+ Venda Limit</button>
-                    <button id="btnClearLines" class="btn btn-tool btn-clear">🗑 Limpar Linhas</button>
-                    <button id="btnResetZoom" class="btn btn-tool btn-zoom">🔍 Resetar Zoom</button>
+                    <button id="btnClearLines" class="btn btn-tool btn-clear">🗑 Limpar</button>
+                    <button id="btnResetZoom" class="btn btn-tool btn-zoom">🔍 Zoom</button>
                 </div>
             </div>
 
             <div class="chart-subbar">
-                <span id="uiDrawHint" class="draw-hint">Scroll: Zoom | Shift + Scroll: Zoom vertical | Arrastar: Mover gráfico livremente (lados e cima/baixo) | 2x Clique na linha: Apagar</span>
+                <span id="uiDrawHint" class="draw-hint">Scroll: Zoom | Shift + Scroll: Zoom vertical | Arrastar: Mover gráfico ou linhas | 2x Clique na linha: Apagar</span>
                 <div class="indicators-legend">
                     <span class="ind-item"><i class="dot ema"></i> MME 9</span>
                     <span class="ind-item"><i class="dot bb"></i> Bollinger (20,2)</span>
