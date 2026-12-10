@@ -37,58 +37,58 @@ body {
     font-family: var(--font-mono);
 }
 
-/* Topbar */
+/* Topbar Compacta */
 .topbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px;
     background-color: var(--bg-panel);
     border-bottom: 1px solid var(--border-color);
-    padding: 10px 20px;
+    padding: 6px 14px;
 }
 
 .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
 }
 
 .logo-badge {
     background: linear-gradient(135deg, #0052cc, #2962ff);
     color: #fff;
     font-weight: 700;
-    font-size: 16px;
-    padding: 6px 10px;
-    border-radius: 6px;
+    font-size: 13px;
+    padding: 4px 8px;
+    border-radius: 5px;
 }
 
 .brand h1 {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 700;
 }
 
 .subtitle {
-    font-size: 11px;
+    font-size: 10px;
     color: var(--text-muted);
 }
 
 .data-controls, .playback-controls {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
 }
 
 .currency-box {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
-    padding: 5px 10px;
-    border-radius: 6px;
+    padding: 3px 8px;
+    border-radius: 5px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
 }
 
 .currency-label {
@@ -100,40 +100,41 @@ body {
     font-family: var(--font-mono);
     font-weight: 700;
     color: var(--yellow);
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .select-input, .text-input {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     color: var(--text-main);
-    padding: 6px 10px;
-    border-radius: 6px;
+    padding: 4px 8px;
+    border-radius: 5px;
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: 11px;
     outline: none;
 }
 
 .text-input {
     width: 100%;
     font-family: var(--font-mono);
-    font-size: 14px;
-    margin-top: 6px;
+    font-size: 13px;
+    padding: 6px 10px;
+    margin-top: 4px;
 }
 
 /* Botões */
 .btn {
     border: none;
-    border-radius: 6px;
-    padding: 7px 12px;
+    border-radius: 5px;
+    padding: 5px 10px;
     font-weight: 600;
-    font-size: 12px;
+    font-size: 11px;
     cursor: pointer;
     transition: all 0.15s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
 }
 
 .btn:disabled {
@@ -172,22 +173,22 @@ body {
     display: flex;
     align-items: center;
     background-color: var(--bg-card);
-    border-radius: 6px;
+    border-radius: 5px;
     padding: 2px;
     border: 1px solid var(--border-color);
 }
 
 .speed-group span {
-    padding: 0 6px;
+    padding: 0 5px;
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: 10px;
 }
 
 .speed-btn, .tf-btn {
     background: transparent;
     border: none;
     color: var(--text-muted);
-    padding: 4px 8px;
+    padding: 3px 7px;
     border-radius: 4px;
     font-size: 11px;
     font-weight: 600;
@@ -199,35 +200,42 @@ body {
     color: #fff;
 }
 
-/* Métricas */
+/* Barra de Métricas Compacta em Uma Linha */
 .metrics-bar {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-    gap: 10px;
-    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 14px;
     background-color: var(--bg-dark);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .metric-card {
     background-color: var(--bg-panel);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 10px 14px;
+    border-radius: 6px;
+    padding: 4px 10px;
     display: flex;
-    flex-direction: column;
-    gap: 4px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 1;
+    min-width: 155px;
 }
 
 .metric-label {
-    font-size: 11px;
+    font-size: 10px;
     color: var(--text-muted);
     text-transform: uppercase;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
 }
 
 .metric-value {
     font-family: var(--font-mono);
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 700;
 }
 
@@ -238,15 +246,15 @@ body {
 
 .timer-wrapper {
     display: flex;
-    flex-direction: column;
-    gap: 5px;
+    align-items: center;
+    gap: 6px;
 }
 
 .timer-bar-bg {
-    width: 100%;
-    height: 6px;
+    width: 48px;
+    height: 5px;
     background-color: var(--bg-card);
-    border-radius: 4px;
+    border-radius: 3px;
     overflow: hidden;
 }
 
@@ -257,12 +265,12 @@ body {
     transition: width 0.1s linear;
 }
 
-/* Workspace: 2 Colunas (Esquerda: Boleta+Posição+Histórico | Direita: Gráfico Expandido) */
+/* Workspace: 2 Colunas */
 .workspace {
     display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 14px;
-    padding: 0 20px 20px 20px;
+    grid-template-columns: 310px 1fr;
+    gap: 10px;
+    padding: 8px 14px 14px 14px;
     align-items: start;
 }
 
@@ -275,13 +283,13 @@ body {
 .left-panel {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 
 .chart-section {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
     min-width: 0;
 }
 
@@ -290,24 +298,24 @@ body {
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     background-color: var(--bg-panel);
     border: 1px solid var(--border-color);
-    padding: 10px 16px;
-    border-radius: 8px;
+    padding: 7px 12px;
+    border-radius: 6px;
 }
 
 .asset-info {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
 .badge-date {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
-    padding: 3px 8px;
+    padding: 2px 7px;
     border-radius: 4px;
     font-family: var(--font-mono);
     font-size: 11px;
@@ -316,15 +324,15 @@ body {
 
 .current-price {
     font-family: var(--font-mono);
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
 }
 
 .price-change {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
-    padding: 2px 6px;
+    padding: 2px 5px;
     border-radius: 4px;
 }
 
@@ -332,12 +340,12 @@ body {
 .chart-tools {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: wrap;
 }
 
 .btn-tool {
-    padding: 5px 10px;
+    padding: 4px 8px;
     font-size: 11px;
     border-radius: 5px;
     border: 1px solid var(--border-color);
@@ -396,7 +404,7 @@ body {
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
     padding: 0 4px;
     font-size: 11px;
     color: var(--text-muted);
@@ -409,7 +417,7 @@ body {
 
 .indicators-legend {
     display: flex;
-    gap: 14px;
+    gap: 12px;
     font-size: 11px;
     color: var(--text-muted);
 }
@@ -417,12 +425,12 @@ body {
 .ind-item {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
 }
 
 .dot {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     display: inline-block;
 }
@@ -434,7 +442,8 @@ body {
     background-color: var(--bg-panel);
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    height: 600px;
+    height: calc(100vh - 155px);
+    min-height: 540px;
     overflow: hidden;
 }
 
@@ -459,11 +468,11 @@ canvas.hover-line {
 
 .ohlc-tooltip {
     position: absolute;
-    top: 10px;
-    left: 12px;
+    top: 8px;
+    left: 10px;
     background-color: rgba(19, 23, 34, 0.88);
     border: 1px solid var(--border-color);
-    padding: 4px 10px;
+    padding: 3px 8px;
     border-radius: 4px;
     font-family: var(--font-mono);
     font-size: 11px;
@@ -472,7 +481,7 @@ canvas.hover-line {
 
 /* Histórico na Coluna Esquerda */
 .table-container {
-    max-height: 180px;
+    max-height: 175px;
     overflow-y: auto;
 }
 
@@ -484,7 +493,7 @@ table {
 
 th, td {
     text-align: left;
-    padding: 6px 6px;
+    padding: 5px 5px;
     border-bottom: 1px solid var(--border-color);
 }
 
@@ -501,24 +510,23 @@ th {
     background-color: var(--bg-panel);
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    padding: 14px;
+    padding: 12px;
 }
 
 .card h3 {
-    font-size: 13px;
-    margin-bottom: 10px;
+    font-size: 12px;
+    margin-bottom: 8px;
     border-bottom: 1px solid var(--border-color);
-    padding-bottom: 6px;
+    padding-bottom: 5px;
 }
 
-/* Livro de Ofertas */
 .book-row {
     display: flex;
     justify-content: space-between;
-    padding: 6px 8px;
+    padding: 5px 8px;
     border-radius: 4px;
     font-size: 12px;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
 }
 
 .book-row.ask {
@@ -535,21 +543,21 @@ th {
 
 .book-row.spread {
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: 10px;
 }
 
 .qty-presets {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
-    margin-top: 6px;
+    gap: 4px;
+    margin-top: 5px;
 }
 
 .qty-btn {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     color: var(--text-main);
-    padding: 5px;
+    padding: 4px;
     border-radius: 4px;
     font-size: 11px;
     cursor: pointer;
@@ -559,11 +567,11 @@ th {
 .order-summary {
     background-color: var(--bg-card);
     border-radius: 6px;
-    padding: 10px;
-    margin: 12px 0;
+    padding: 8px;
+    margin: 9px 0;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
 }
 
 .summary-row {
@@ -576,12 +584,12 @@ th {
 .action-buttons {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 6px;
 }
 
 .btn-buy, .btn-sell {
     flex-direction: column;
-    padding: 10px 8px;
+    padding: 8px 6px;
     color: #fff;
 }
 
@@ -599,7 +607,7 @@ th {
 
 .btn-close-pos {
     width: 100%;
-    margin-top: 8px;
+    margin-top: 6px;
     background-color: var(--bg-card);
     color: var(--text-main);
     border: 1px solid var(--border-color);
@@ -611,16 +619,16 @@ th {
 
 .empty-state {
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 11px;
     text-align: center;
-    padding: 12px 0;
+    padding: 8px 0;
 }
 
 .pos-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    font-size: 12px;
+    gap: 6px;
+    font-size: 11px;
 }
 
 .pos-item span {
@@ -632,11 +640,11 @@ th {
 /* Toast */
 .toast-container {
     position: fixed;
-    bottom: 20px;
-    right: 20px;
+    bottom: 16px;
+    right: 16px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     z-index: 999;
 }
 
@@ -644,7 +652,7 @@ th {
     background-color: var(--bg-card);
     border-left: 4px solid var(--accent-blue);
     color: var(--text-main);
-    padding: 10px 14px;
+    padding: 8px 12px;
     border-radius: 6px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     font-size: 12px;
