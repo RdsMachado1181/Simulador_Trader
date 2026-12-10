@@ -18,7 +18,7 @@
             <span class="logo-badge">B3</span>
             <div>
                 <h1>B3 Quant Arena</h1>
-                <p class="subtitle" id="subtitleMode">Modo Realista B3 | Tempo Gráfico: 1m (60s)</p>
+                <p class="subtitle" id="uiTopSubtitle">Modo Realista B3 | Tempo Gráfico: 1m (60s)</p>
             </div>
         </div>
 
@@ -31,14 +31,15 @@
                     <option value="5000">R$ 5.000,00</option>
                     <option value="10000">R$ 10.000,00</option>
                 </select>
-                <span class="currency-value">Regra B3: R$ (Alav. 20x | Teto 100k)</span>
+                <span class="currency-label">Regra B3:</span>
+                <span class="currency-value" id="eraCurrencyBadge">R$ (Alav. 20x | Teto 100k)</span>
             </div>
 
-            <select id="assetSelect" class="select-input">
-                <option value="PETR4">PETR4 - Tendência &amp; Volatilidade (R$)</option>
-                <option value="VALE3">VALE3 - Choque de Mercado (R$)</option>
-                <option value="BOVA11">BOVA11 - Alta Liquidez Índice (R$)</option>
-                <option value="MGLU3">MGLU3 - Mercado de Baixa / Short (R$)</option>
+            <select id="presetSelect" class="select-input">
+                <option value="PETR4_2024">PETR4 - Tendência &amp; Volatilidade (R$)</option>
+                <option value="VALE3_2020">VALE3 - Choque de Mercado (R$)</option>
+                <option value="BOVA11_VOL">BOVA11 - Alta Liquidez Índice (R$)</option>
+                <option value="MGLU3_BEAR">MGLU3 - Mercado de Baixa / Short (R$)</option>
             </select>
 
             <label for="fileUpload" class="btn btn-secondary">
@@ -49,8 +50,8 @@
 
         <div class="playback-controls">
             <button id="btnPlayPause" class="btn btn-primary">▶ Iniciar Pregão</button>
-            <button id="btnNextTick" class="btn btn-secondary">+1s</button>
-            <button id="btnCloseCandle" class="btn btn-secondary">⏭ Fechar Candle</button>
+            <button id="btnStep" class="btn btn-secondary">+1s</button>
+            <button id="btnNextCandle" class="btn btn-secondary">⏭ Fechar Candle</button>
             
             <div class="speed-group">
                 <span>Vel:</span>
@@ -60,7 +61,7 @@
             </div>
 
             <button id="btnReset" class="btn btn-danger-outline">↻ Resetar</button>
-            <button id="btnExportReport" class="btn btn-outline">📊 Relatório Excel (%)</button>
+            <button id="btnExportExcel" class="btn btn-outline">📊 Relatório Excel (%)</button>
         </div>
     </header>
 
@@ -68,36 +69,36 @@
     <section class="metrics-bar">
         <div class="metric-card">
             <span class="metric-label">Patrimônio Líquido</span>
-            <span class="metric-value neutral" id="metricEquity">R$ 1.000,00</span>
+            <span class="metric-value neutral" id="uiEquity">R$ 1.000,00</span>
         </div>
         <div class="metric-card">
             <span class="metric-label">Saldo Livre</span>
-            <span class="metric-value neutral" id="metricBalance">R$ 1.000,00</span>
+            <span class="metric-value neutral" id="uiBalance">R$ 1.000,00</span>
         </div>
         <div class="metric-card">
             <span class="metric-label">Margem Alocada (20x)</span>
-            <span class="metric-value neutral" id="metricMargin">R$ 0,00</span>
+            <span class="metric-value neutral" id="uiMargin">R$ 0,00</span>
         </div>
         <div class="metric-card">
             <span class="metric-label">Resultado Aberto</span>
-            <span class="metric-value neutral" id="metricOpenPnL">R$ 0,00</span>
+            <span class="metric-value neutral" id="uiFloatingPnl">R$ 0,00</span>
         </div>
         <div class="metric-card">
             <span class="metric-label">Resultado Realizado</span>
-            <span class="metric-value neutral" id="metricRealizedPnL">R$ 0,00</span>
+            <span class="metric-value neutral" id="uiRealizedPnl">R$ 0,00</span>
         </div>
         <div class="metric-card">
-            <span class="metric-label" id="candleTimerLabel">Tempo do Candle (60s)</span>
+            <span class="metric-label" id="uiTimerLabel">Tempo do Candle (60s)</span>
             <div class="timer-wrapper">
-                <span class="metric-value neutral" id="candleTimerText">00s / 60s</span>
+                <span class="metric-value neutral" id="uiCandleTimer">00s / 60s</span>
                 <div class="timer-bar-bg">
-                    <div class="timer-bar-fill" id="candleTimerBar"></div>
+                    <div class="timer-bar-fill" id="uiCandleProgress"></div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Área Principal: 2 Colunas -->
+    <!-- Área Principal: 2 Colunas (Esquerda: Boleta + Posição + Histórico | Direita: Gráfico Expandido) -->
     <main class="workspace">
         
         <!-- COLUNA DA ESQUERDA -->
@@ -109,15 +110,15 @@
                 
                 <div class="book-row ask">
                     <span>VENDA (Ask)</span>
-                    <strong class="mono" id="bookAsk">R$ 0,00</strong>
+                    <strong class="mono" id="uiAskPrice">R$ 0,00</strong>
                 </div>
                 <div class="book-row spread">
                     <span>Spread Simulado</span>
-                    <span class="mono" id="bookSpread">R$ 0,01</span>
+                    <span class="mono" id="uiSpread">R$ 0,01</span>
                 </div>
                 <div class="book-row bid">
                     <span>COMPRA (Bid)</span>
-                    <strong class="mono" id="bookBid">R$ 0,00</strong>
+                    <strong class="mono" id="uiBidPrice">R$ 0,00</strong>
                 </div>
 
                 <div style="margin-top: 10px;">
@@ -135,15 +136,15 @@
                 <div class="order-summary">
                     <div class="summary-row">
                         <span>Volume Financeiro:</span>
-                        <strong class="mono" id="estVolume">R$ 0,00</strong>
+                        <strong class="mono" id="uiOrderTotal">R$ 0,00</strong>
                     </div>
                     <div class="summary-row">
                         <span>Taxa B3 + Corretagem:</span>
-                        <strong class="mono" id="estFees">R$ 0,00</strong>
+                        <strong class="mono" id="uiOrderFee">R$ 0,00</strong>
                     </div>
                     <div class="summary-row">
                         <span>Impacto Book / Slippage:</span>
-                        <strong class="mono" id="estSlippage">R$ 0,00</strong>
+                        <strong class="mono" id="uiOrderSlippage">R$ 0,00</strong>
                     </div>
                 </div>
 
@@ -158,7 +159,7 @@
                     </button>
                 </div>
 
-                <button type="button" id="btnClosePosition" class="btn btn-close-pos" disabled>
+                <button type="button" id="btnClosePos" class="btn btn-close-pos" disabled>
                     ✖ Zerar Posição a Mercado
                 </button>
             </div>
@@ -166,7 +167,7 @@
             <!-- Posição Aberta -->
             <div class="card">
                 <h3>Posição Aberta</h3>
-                <div id="positionContainer" class="empty-state">
+                <div id="positionDetails" class="empty-state">
                     Nenhuma posição aberta no momento.
                 </div>
             </div>
@@ -197,15 +198,15 @@
         <section class="chart-section">
             <div class="chart-header">
                 <div class="asset-info">
-                    <h2 id="chartAssetTitle" style="font-size: 16px;">PETR4 (1m)</h2>
+                    <h2 id="uiTicker" style="font-size: 16px;">PETR4 (1m)</h2>
                     <div class="speed-group">
                         <span>Tempo:</span>
                         <button class="tf-btn active" data-tf="1">1m</button>
                         <button class="tf-btn" data-tf="5">5m</button>
                     </div>
-                    <span class="badge-date" id="chartDateDisplay">Pregão: --/--/----</span>
-                    <span class="current-price" id="chartCurrentPrice">R$ 0,00</span>
-                    <span class="price-change neutral" id="chartPriceChange">+0,00%</span>
+                    <span class="badge-date" id="uiDate">Pregão: --/--/----</span>
+                    <span class="current-price" id="uiPrice">R$ 0,00</span>
+                    <span class="price-change neutral" id="uiChange">+0,00%</span>
                 </div>
 
                 <div class="chart-tools">
@@ -219,7 +220,7 @@
             </div>
 
             <div class="chart-subbar">
-                <span id="drawHint" class="draw-hint">Scroll: Zoom | Shift + Scroll: Zoom vertical | Arrastar: Mover gráfico livremente (lados e cima/baixo) | 2x Clique na linha: Apagar</span>
+                <span id="uiDrawHint" class="draw-hint">Scroll: Zoom | Shift + Scroll: Zoom vertical | Arrastar: Mover gráfico livremente (lados e cima/baixo) | 2x Clique na linha: Apagar</span>
                 <div class="indicators-legend">
                     <span class="ind-item"><i class="dot ema"></i> MME 9</span>
                     <span class="ind-item"><i class="dot bb"></i> Bollinger (20,2)</span>
@@ -227,7 +228,7 @@
             </div>
 
             <div class="canvas-wrapper">
-                <canvas id="tradingCanvas"></canvas>
+                <canvas id="marketCanvas"></canvas>
                 <div class="ohlc-tooltip" id="ohlcTooltip">
                     Candle #1 | A: 0,00 | M: 0,00 | m: 0,00 | F: 0,00 (0s)
                 </div>
