@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>B3 Quant Arena | Simulador Realista de Day Trade</title>
+    <title>B3 Quant Arena | Simulador Profissional de Day Trade</title>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
@@ -17,7 +17,7 @@
         <div class="brand">
             <span class="logo-badge">B3</span>
             <div>
-                <h1>B3 Quant Arena</h1>
+                <h1>B3 Quant Arena Pro</h1>
                 <p class="subtitle" id="uiTopSubtitle">Modo Realista B3 | Tempo Gráfico: 1m (60s)</p>
             </div>
         </div>
@@ -31,7 +31,8 @@
                     <option value="5000">R$ 5.000,00</option>
                     <option value="10000">R$ 10.000,00</option>
                 </select>
-                <span class="currency-value" id="eraCurrencyBadge">R$ (20x | Teto 100k)</span>
+                <span class="currency-label" style="margin-left:4px;">Loss Máx:</span>
+                <input type="number" id="dailyLossLimit" class="select-input mono" value="200" min="10" step="10" style="width:68px;" title="Trava de perda máxima diária (R$)">
             </div>
 
             <select id="presetSelect" class="select-input">
@@ -87,6 +88,10 @@
             <span class="metric-value neutral" id="uiRealizedPnl">R$ 0,00</span>
         </div>
         <div class="metric-card">
+            <span class="metric-label">Acerto / Fator</span>
+            <span class="metric-value neutral" id="uiWinRate">0% | 0.00</span>
+        </div>
+        <div class="metric-card">
             <span class="metric-label" id="uiTimerLabel">Candle (60s)</span>
             <div class="timer-wrapper">
                 <span class="metric-value neutral" id="uiCandleTimer">00s / 60s</span>
@@ -132,6 +137,24 @@
                     <button type="button" class="qty-btn" data-qty="2000">2k</button>
                 </div>
 
+                <!-- Estratégia OCO Automática -->
+                <div class="oco-box">
+                    <label class="oco-toggle">
+                        <input type="checkbox" id="ocoEnabled">
+                        <span><strong>Ordem OCO</strong> (Alvo + Stop auto)</span>
+                    </label>
+                    <div class="oco-inputs">
+                        <div>
+                            <small>Gain (R$)</small>
+                            <input type="number" id="ocoGain" class="select-input mono" value="0.30" min="0.01" step="0.05">
+                        </div>
+                        <div>
+                            <small>Loss (R$)</small>
+                            <input type="number" id="ocoLoss" class="select-input mono" value="0.15" min="0.01" step="0.05">
+                        </div>
+                    </div>
+                </div>
+
                 <div class="order-summary">
                     <div class="summary-row">
                         <span>Volume Financeiro:</span>
@@ -158,9 +181,14 @@
                     </button>
                 </div>
 
-                <button type="button" id="btnClosePos" class="btn btn-close-pos" disabled>
-                    ✖ Zerar Posição a Mercado
-                </button>
+                <div class="pos-quick-actions">
+                    <button type="button" id="btnBreakeven" class="btn btn-breakeven" disabled title="Mover Stop Loss para o preço de entrada">
+                        🛡️ Breakeven (0x0)
+                    </button>
+                    <button type="button" id="btnClosePos" class="btn btn-close-pos" disabled title="Atalho: tecla Z">
+                        ✖ Zerar [Z]
+                    </button>
+                </div>
             </div>
 
             <!-- Posição Aberta -->
@@ -214,15 +242,16 @@
                     <button id="btnAddStopLoss" class="btn btn-tool btn-stoploss">+ Stop Loss</button>
                     <button id="btnAddBuyLimit" class="btn btn-tool btn-buylimit">+ Compra Limit</button>
                     <button id="btnAddSellLimit" class="btn btn-tool btn-selllimit">+ Venda Limit</button>
-                    <button id="btnClearLines" class="btn btn-tool btn-clear">🗑 Limpar</button>
+                    <button id="btnClearLines" class="btn btn-tool btn-clear" title="Atalho: tecla C">🗑 Limpar [C]</button>
                     <button id="btnResetZoom" class="btn btn-tool btn-zoom">🔍 Zoom</button>
                 </div>
             </div>
 
             <div class="chart-subbar">
-                <span id="uiDrawHint" class="draw-hint">Scroll: Zoom | Shift + Scroll: Zoom vertical | Arrastar: Mover gráfico ou linhas | 2x Clique na linha: Apagar</span>
+                <span id="uiDrawHint" class="draw-hint">Scroll: Zoom | Shift + Scroll: Zoom vertical | Arrastar: Mover gráfico/linhas | 2x Clique na linha: Apagar | Teclas: [Z] Zerar, [C] Cancelar ordens</span>
                 <div class="indicators-legend">
                     <span class="ind-item"><i class="dot ema"></i> MME 9</span>
+                    <span class="ind-item"><i class="dot vwap"></i> VWAP</span>
                     <span class="ind-item"><i class="dot bb"></i> Bollinger (20,2)</span>
                 </div>
             </div>
